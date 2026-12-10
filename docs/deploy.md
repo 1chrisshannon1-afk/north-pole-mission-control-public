@@ -249,7 +249,7 @@ rounds and plans share the 20 calls a room has. It uses `PLAN_MODEL` and `VERTEX
 resource, secret or variable, and logs one line with `event: "explain"` and token counts. The request
 holds only the disaster, two percentages and the fix's label; the answer is one JSON field of at most
 200 characters, and the stage refuses a line that names another fix. If it does not answer within
-`planTimeoutSeconds` (4 seconds), or there are no host credentials, the scripted line stands and the
+`planTimeoutSeconds` (8 seconds), or there are no host credentials, the scripted line stands and the
 badge says "scripted".
 
 | Measured | Input tokens | Output tokens | Cost per call | Notes |

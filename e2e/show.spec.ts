@@ -90,7 +90,7 @@ for (const viewport of VIEWPORTS) {
         w.__held = null;
         if (cb) w.__raf(cb);
       });
-    await stage.goto('/stage');
+    await stage.goto('/stage?seed=1224');
     const size = { width: viewport.width, height: viewport.height };
     // Two phones are two pages of one context, which share localStorage, and a phone remembers its elf there:
     // each phone gets a private in-memory storage, as two real phones have.

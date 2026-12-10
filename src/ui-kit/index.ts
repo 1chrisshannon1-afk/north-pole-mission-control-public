@@ -16,5 +16,5 @@ export { Ticker } from './Ticker';
 export type { TickerItem } from './Ticker';
 export { Toast, ToastRegion } from './Toast';
 export { cssVars } from './cssVars';
-export { TONES, v } from './tokens';
+export { themeCss, TONES, v } from './tokens';
 export type { Tone } from './tokens';

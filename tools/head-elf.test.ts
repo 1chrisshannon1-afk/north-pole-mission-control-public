@@ -155,9 +155,10 @@ describe('askHeadElf', () => {
     }
   });
 
-  it('replaces a late plan once four seconds pass, and stops the planner', async () => {
+  it('replaces a late plan once the content’s time limit passes, and stops the planner', async () => {
     vi.useFakeTimers();
     const state = jammed();
+    const limit = (state.content.tuning['planTimeoutSeconds'] ?? NaN) * 1000;
     const playbook = planPlaybook(state);
     let aborted = false;
     const slow: Planner = {
@@ -168,11 +169,11 @@ describe('askHeadElf', () => {
           });
           setTimeout(() => {
             resolve(asAi(playbook.steps));
-          }, 5000);
+          }, limit + 1000);
         }),
     };
     const pending = askHeadElf(state, slow);
-    await vi.advanceTimersByTimeAsync(3999);
+    await vi.advanceTimersByTimeAsync(limit - 1);
     expect(aborted).toBe(false);
     await vi.advanceTimersByTimeAsync(1);
     expect(await pending).toEqual({ plan: playbook, fallback: 'timeout' });

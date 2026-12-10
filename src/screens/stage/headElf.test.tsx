@@ -26,7 +26,7 @@ import {
   sourceNote,
   UNKNOWN_QUESTION,
 } from './headElfModel';
-import { MissionControl } from './MissionControl';
+import { MissionControl, NOTE_MS } from './MissionControl';
 import { refusalText, type Dispatch } from './recovery';
 import { ROOM_ONLY_LABEL } from './HeadElfPanel';
 import { useLiveScene } from './useLiveScene';
@@ -206,6 +206,27 @@ describe('the Head Elf on the stage', () => {
       fetch: () => Promise.resolve(new Response(JSON.stringify(body), { status: 200 })),
     });
 
+  it('steps aside a few seconds after the Head Elf could not answer, so it never covers the workshop', async () => {
+    function Failing() {
+      return (
+        <MissionControl
+          scene={useLiveScene(host.store, host.shadow)}
+          joinUrl={JOIN}
+          askHeadElf={() => Promise.reject(new Error('the service is down'))}
+        />
+      );
+    }
+    root = createRoot(page);
+    act(() => root?.render(<Failing />));
+    open();
+    click(button('Fix it'));
+    await settle();
+    expect(page.textContent).toContain('The Head Elf could not answer');
+    await settle(NOTE_MS + 50);
+    expect(page.textContent).not.toContain('The Head Elf could not answer');
+    expect(page.querySelector('.np-mc')?.getAttribute('data-asking')).toBe('false');
+  });
+
   it('shows the cloud’s plan as advice, badged AI, and applies none of it', async () => {
     const hurt = forecast(host.store.getState()).readiness;
     const before = host.store.getState();
@@ -352,7 +373,11 @@ describe('the Head Elf on the stage', () => {
     await settle();
     expect(page.querySelector('[role="status"]')?.textContent).toContain('thinking');
     expect(badge()).toBeNull();
-    await settle(4000);
+    // Still thinking just before the Head Elf's time is up; the playbook once it is.
+    const limit = (content.tuning['planTimeoutSeconds'] ?? NaN) * 1000;
+    await settle(limit - 100);
+    expect(badge()).toBeNull();
+    await settle(200);
     expect(badge()).toContain('Backup playbook');
     expect(page.querySelector('.np-head__source-note')?.textContent).toContain('took too long');
   });

@@ -85,7 +85,7 @@ test('the stage at 1280x720 through the whole show', async ({ context }) => {
     width: Number(process.env['SHOT_W'] ?? 1280),
     height: Number(process.env['SHOT_H'] ?? 720),
   });
-  await stage.goto('/stage');
+  await stage.goto('/stage?seed=1224');
   const shot = (name: string) => stage.screenshot({ path: `${SHOT_DIR}/${name}.png` });
 
   const phoneStorage = () => {

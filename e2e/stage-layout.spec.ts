@@ -125,7 +125,7 @@ async function startShow(context: BrowserContext, size: { width: number; height:
   });
   await stage.clock.install();
   await stage.setViewportSize(size);
-  await stage.goto('/stage');
+  await stage.goto('/stage?seed=1224');
   const code = await stage.locator('.np-lobby__room').innerText();
   const phone = await context.newPage();
   await phone.addInitScript(() => {

@@ -74,6 +74,8 @@ interface Pathway {
   presenterPresses?: boolean;
   /** The presenter accepts the Head Elf's plan (the playbook's, as offline) on every round. */
   plans?: boolean;
+  /** Phones that each make three wishes on the first day. */
+  wishers?: number;
 }
 
 /** Plays one show from the first day to the ending, and says how it ended. */
@@ -88,6 +90,21 @@ function play(seed: number, way: Pathway): Played {
     roster: host.roster,
   });
   show.join(elf);
+  for (let p = 0; p < (way.wishers ?? 0); p++) {
+    const uid = `wisher-${String(p).padStart(16, '0')}`;
+    show.join({ uid, elfName: `Wisher ${String(p)}` });
+    for (let w = 0; w < 3; w++) {
+      const toy = content.toys[(p * 3 + w) % content.toys.length];
+      const city = content.cities.filter((c) => c.audience === true)[(p + w) % 5];
+      show.handle({
+        id: `wish-${uid}-${String(w)}`,
+        uid,
+        ts: 0,
+        type: 'makeWish',
+        payload: { toyId: toy?.id ?? '', cityId: city?.id ?? '' },
+      });
+    }
+  }
   const remote = (type: Extract<Command, { key: string }>['type']): void => {
     show.handle({ id: type, uid: 'stage', ts: 0, key: KEY, type, payload: {} });
   };
@@ -170,6 +187,20 @@ describe('only the audience decides Christmas', () => {
     for (const room of [[0], [2], [4]]) {
       for (const p of runs({ room, plans: true })) expect(p.outcome).not.toBe('saved');
     }
+  });
+
+  it(
+    'a room of 30 that wishes and fixes every round, with the plan accepted, always saves',
+    LONG,
+    () => {
+      for (const p of runs({ room: everyRound, wishers: 30, plans: true })) {
+        expect(p.outcome).toBe('saved');
+      }
+    },
+  );
+
+  it('a room of 30 that only wishes still fails: wishes give the elves more to build', LONG, () => {
+    for (const p of runs({ room: [], wishers: 30 })) expect(p.outcome).toBe('cancelled');
   });
 
   it('the presenter alone fails: F, H and A change nothing', LONG, () => {

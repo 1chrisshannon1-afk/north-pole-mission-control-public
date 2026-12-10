@@ -86,7 +86,7 @@ each part of the talk is where one of them is earned, so none is left to chance.
 |---|---|---|---|---|
 | 1 The problem | 0:00 to 0:35 | 63 | The lobby: the code, the elves joining | Problem Solving & Innovation |
 | 2 The idea | 0:35 to 1:05 | 64 | The lobby, then Space | Creativity & Originality |
-| 3 The demo | 1:05 to 3:20 | 107 | A disaster, the AI's plan accepted, the room's taps carry it out, a second disaster | Functionality & Execution; User Experience & Design |
+| 3 The demo | 1:05 to 3:20 | 127 | A disaster, the AI's plan accepted, the room's taps carry it out, a second disaster | Functionality & Execution; User Experience & Design |
 | 4 The AI factor | 3:20 to 4:10 | 110 | Christmas Eve: the sleigh flies | Effective Use of AI & Vibe Coding |
 | 5 The impact | 4:10 to 5:00 | 80 | The finale and the code link | Presentation & Demonstration (all five parts count) |
 
@@ -115,11 +115,11 @@ Six cues. The third column is what to say; say nothing in the gaps.
 | Clock | Do | Say |
 |---|---|---|
 | 1:05 | **Space** (or the remote's Start). The lobby gives way to Mission Control. | "December the first. The workshop is healthy and Readiness is high." |
-| 1:15 | Point at the wishes arriving on the stage. | "Those are your wishes. Each one walks the factory floor with your name on it." |
+| 1:15 | Point at the wishes arriving on the stage. | "Those are your wishes. Each one walks the factory floor with your name on it, and each one is more work for the elves: watch Readiness dip." |
 | 1:30 | Say it, then wait for a phone. If no card has landed by 1:45, press **C**. | "Now break it. Tap Cause chaos and pick a face-down card." |
 | 1:45 | The takeover names the disaster and whose card it was; Readiness drops and the stage turns red. Press **H** straight away. | "[Name on screen] just broke the workshop. Look at the number." |
 | 1:50 | The Head Elf's plan card comes back with steps and reasons. Read one reason aloud, then press **A** (Accept). The card closes and the round's panel says "Your taps carry out the Head Elf's plan". Nothing has changed yet. | "Our AI Head Elf read the whole workshop and wrote a plan. I've accepted it, but it can't touch the workshop. Your taps carry it out. Tap HELP FIX IT!" |
-| 2:05 | The meter fills: "FIXED by the room! Carried out the Head Elf's plan". Point at the Parts tile ("+… coming") and the gauge climbing. | "The parts are on their way. That's the plan, done by you." |
+| 2:05 | The meter fills: "FIXED by the room! Carried out the Head Elf's plan". Point at the gauge climbing (and the Parts tile, if the plan reordered: "+… coming"). | "That's the AI's plan, carried out by you. The overtime is how the elves catch up on all your wishes." |
 | 2:40 | Press **C** for a second disaster (or let a phone's card land). Say the line, then hands off: the room fixes it or it stays broken. | "One more. I can't fix this one, and neither can the AI. It's all you. Tap!" |
 
 At **3:15** press **E** (Jump to Christmas Eve) whatever the date on the stage is. At 1× the game's own
@@ -131,12 +131,12 @@ rescue. At **3:20** press **L** (Launch the sleigh).
 On the stage: the globe, the sleigh flying west with the night, the delivered counter running up. The
 route takes about 44 seconds; the finale comes at about 4:05.
 
-> Two kinds of AI made this. The first is in the game: the Head Elf runs on Gemini. It writes the plan,
-> and every plan is checked on the simulation first; if it can't match the built-in playbook, the card
-> says Backup playbook. The AI plans; your taps carry it out. The second AI built
-> it. It started as a spec, split into 78 small issues. Parallel Claude coding sessions each built,
-> tested and merged one piece: 85 pull requests and about sixteen hundred automated tests in about a
-> week, for around 145 dollars. When a play-test felt wrong, I changed the rules and the AI rebuilt it.
+> Two kinds of AI made this. In the game, the Head Elf runs on Gemini. It is sent the whole workshop:
+> every team, station, part and reindeer, what is losing wishes, the nine moves it may use, and the plan
+> our rule book would make. It writes its own plan, and the game tests it on a copy of the workshop
+> first. If it is not at least as good, the card says Backup playbook. So the AI cannot make Christmas
+> worse, and when you tap, its plan really runs. The second AI built it: 78 issues, parallel Claude
+> sessions, 86 pull requests, about sixteen hundred tests, around 145 dollars.
 
 ### 5. The impact (4:10 to 5:00)
 
@@ -165,6 +165,17 @@ have more to say, the finale holds; nothing on it times out.
   enough to fix one. Nobody at all means Christmas is cancelled.
 - *What did you do, and what did the AI do?* I set the goal, the rules and the taste, and play-tested it.
   The AI wrote the code, the tests and a journal of what it got wrong.
+- *Isn't the AI just copying the rules?* It starts from the rule book's plan and changes it where it
+  judges it can win more: which teams get overtime or a rest, how much to reorder. The game only uses
+  its plan if a test run on a copy of the workshop says it is at least as good. That leash is on
+  purpose: a live show cannot risk an AI plan that wrecks Christmas. It also writes the line that
+  explains each disaster, and it may not name any fix but the one the rules chose.
+- *Can you prove the AI is real?* Click "How the AI decided" on the finale. It opens the audit of this
+  show: the exact text sent to Gemini each time, what Gemini answered and how long it took, both plans'
+  Readiness on a copy of the workshop, and which one the game used. Each show starts from a fresh seed.
+- *Do wishes matter?* Yes. Each of the room's first 20 wishes orders ten more of that toy, so a busy room
+  costs up to about 6 points. Over 30 simulated games, a room of 30 that wishes and fixes everything is
+  saved 23 times without the Head Elf's plans and every time with them.
 
 ## When something breaks
 
@@ -178,7 +189,7 @@ that none of these stops the show.
 | **A phone wishes and nothing shows** | Wishes wait for the show to start; one sent before Space appears after it. Three a phone is the cap, and a refused wish is said on the phone. |
 | **A rude name** | Names are typed and a light built-in filter refuses the common ones. It is not a moderator. Say "that one is off the board" and carry on. |
 | **Everybody spams** | Three wishes and one chaos card a phone. Disasters queue and land one at a time, three seconds each. Narrate it: "the room is winning". |
-| **The Head Elf is slow or down** | The stage waits at most four seconds, then shows the built-in playbook plan, badged **Backup playbook**. Say so. Do not say the AI wrote it. Accept it all the same: the room's taps carry it out either way. |
+| **The Head Elf is slow or down** | The stage waits at most eight seconds, then shows the built-in playbook plan, badged **Backup playbook**. Say so. Do not say the AI wrote it. Accept it all the same: the room's taps carry it out either way. |
 | **The remote shows nothing to press, or the buttons are greyed out** | The key is new each time `/stage` opens. Press **K** on the laptop, re-scan and press **K** again. A button that cannot apply in this phase is grey. Every button has a key on the laptop. |
 | **The stage tab is reloaded or crashes** | The game comes back from its last checkpoint, with the elves who had joined (the finale still counts them and their taps). The room and the key change: press **K** and re-scan; the phones must join again. |
 | **The projector is odd (4:3, low resolution)** | The layout scales; calm chips keep their icons and the host's buttons keep their icons. No sound system: nothing depends on sound. |

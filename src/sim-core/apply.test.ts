@@ -8,6 +8,7 @@ import {
   type GameEvent,
   type GameState,
   type Rejected,
+  WORLD_PLAYER,
 } from '../contracts';
 import { apply, createGame, isRejected, step, type StepResult } from './index';
 
@@ -122,6 +123,8 @@ const fixture: Content = {
     startStockPerPart: 500,
     stockLowThreshold: 50,
     startWishesPerToyAndRegion: 60,
+    wishRushOrders: 0,
+    wishRushWishes: 0,
     energyDrainPerDay: 0.04,
     reorderDelayDays: 2,
     reorderMaxQuantity: 500,
@@ -468,6 +471,26 @@ describe('addWish', () => {
       },
     ]);
     expect(second.audienceWishes.map((w) => w.id)).toEqual(['wish-1', 'wish-2']);
+  });
+
+  it('orders more of the toy in its region for the room’s first wishes, never the world’s', () => {
+    const rushing = running();
+    rushing.content = {
+      ...rushing.content,
+      tuning: { ...rushing.content.tuning, wishRushOrders: 10, wishRushWishes: 2 },
+    };
+    const demand = (s: GameState) =>
+      s.worldDemand.find((d) => d.toyId === 'drone' && d.region === 'americas')?.count ?? 0;
+    const start = demand(rushing);
+    const world = applied(rushing, { ...wish, playerId: WORLD_PLAYER }).state;
+    expect(demand(world)).toBe(start);
+    const one = applied(world, wish).state;
+    expect(demand(one)).toBe(start + 10);
+    const two = applied(one, { ...wish, playerId: 'p2' }).state;
+    expect(demand(two)).toBe(start + 20);
+    // The third wish from the room is past the limit: it adds only itself.
+    const three = applied(two, { ...wish, playerId: 'p3' }).state;
+    expect(demand(three)).toBe(start + 20);
   });
 
   it('rejects an unknown toy or city', () => {

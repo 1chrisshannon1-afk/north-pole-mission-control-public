@@ -10,8 +10,9 @@ const MINUTES_PER_DAY = 24 * 60;
 
 type PlayerId = string;
 
-/** The id world wishes carry. They are the show's own, so the phones never see them. */
-export const WORLD_PLAYER: PlayerId = 'world';
+import { WORLD_PLAYER } from '../contracts';
+
+export { WORLD_PLAYER };
 
 /** The day of December the game is on, held at Christmas Eve. */
 export function dayOf(state: GameState): number {

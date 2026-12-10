@@ -61,6 +61,8 @@ const fixture: Content = {
     startStockPerPart: 500,
     stockLowThreshold: 50,
     startWishesPerToyAndRegion: 60,
+    wishRushOrders: 0,
+    wishRushWishes: 0,
     energyDrainPerDay: 0.04,
     overtimeRateBoost: 1.5,
     overtimeDrainMultiplier: 2,

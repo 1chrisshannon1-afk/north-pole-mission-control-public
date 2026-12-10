@@ -40,7 +40,7 @@ test('F with no round open opens the Head Elf, and its plan is advice that leave
   await stage.addInitScript(() => {
     window.requestAnimationFrame = () => 0;
   });
-  await stage.goto('/stage');
+  await stage.goto('/stage?seed=1224');
   const tag = stage.locator('.np-mc__tag');
   const round = stage.getByLabel('Disaster round');
   const panel = stage.getByRole('dialog', { name: 'Ask the Head Elf' });

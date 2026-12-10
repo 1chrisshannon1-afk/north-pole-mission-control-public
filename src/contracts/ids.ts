@@ -37,6 +37,8 @@ export const TeamId = z.string().min(1);
 export const ReindeerId = z.string().min(1);
 export const CityId = z.string().min(1);
 export const PlayerId = z.string().min(1);
+/** The id world wishes carry. They are the show's own, so the phones never see them. */
+export const WORLD_PLAYER = 'world';
 export const WishId = z.string().min(1);
 
 /** The speeds the clock can run at. */

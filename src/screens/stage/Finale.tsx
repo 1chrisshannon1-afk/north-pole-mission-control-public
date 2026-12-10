@@ -9,7 +9,16 @@ import { finaleHeadline, finaleNumbers, topHelpers, visibleLeaders } from './fin
  * (`sourceUrl`); with none, that part is left out and nothing stands in its place. During the
  * do-nothing ending it says so and tells the presenter how to rewind.
  */
-export function Finale({ ending, sourceUrl }: { ending: Ending; sourceUrl: string | null }) {
+export function Finale({
+  ending,
+  sourceUrl,
+  onAudit,
+}: {
+  ending: Ending;
+  sourceUrl: string | null;
+  /** Opens the show's audit: every wish, disaster and AI exchange. Without it the link is left out. */
+  onAudit?: () => void;
+}) {
   const { headline, sub, tone } = finaleHeadline(ending);
   const { shown, more } = visibleLeaders(ending.leaderboard);
   const helpers = topHelpers(ending.leaderboard);
@@ -89,6 +98,19 @@ export function Finale({ ending, sourceUrl }: { ending: Ending; sourceUrl: strin
               <figcaption className="np-finale__link">{sourceUrl}</figcaption>
             </div>
           </figure>
+        )}
+        {onAudit === undefined ? null : (
+          <p className="np-finale__audit">
+            <a
+              href="#audit"
+              onClick={(event) => {
+                event.preventDefault();
+                onAudit();
+              }}
+            >
+              How the AI decided: the full audit of this show →
+            </a>
+          </p>
         )}
       </footer>
     </div>

@@ -163,7 +163,7 @@ seconds, too-slow seconds, calm seconds, the most disasters) are tuning keys.
 2. A `Planner` returns a `Plan`: one to five actions, each of which raises the forecast, a reason for each, a short narration.
 3. The host checks the plan: it matches the schema, every action applies cleanly, and its forecast
    gain reaches the bar set by the playbook planner. A plan that passes is shown as the **AI plan**.
-   One that fails, times out after four seconds, or cannot be fetched is replaced by the playbook's
+   One that fails, times out after eight seconds, or cannot be fetched is replaced by the playbook's
    plan and shown as the **Backup playbook**.
 4. On approval, the actions go through the same pipeline as any button, one at a time, so the stage
    shows each landing and Readiness before and after. A dismissed plan changes nothing. The stage's

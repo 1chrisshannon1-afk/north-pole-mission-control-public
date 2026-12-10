@@ -71,12 +71,18 @@ export const tuning = {
   leaderboardSize: 10,
   /** Per phone. */
   wishesPerPhone: 3,
+  /**
+   * Each of the room's first `wishRushWishes` wishes orders this many more of the same toy in its
+   * region: a craze the elves must build. 10 and 20 cost at most about 6 points of Readiness.
+   */
+  wishRushOrders: 10,
+  wishRushWishes: 20,
   chaosCardsPerPhone: 1,
   chaosCardChoices: 3,
   /** A Head Elf plan has this many actions (only ones that raise the forecast), and is replaced by the playbook if it takes longer. */
   planMinActions: 1,
   planMaxActions: 5,
-  planTimeoutSeconds: 4,
+  planTimeoutSeconds: 8,
   /** Disaster strengths. */
   blizzardOfflineDays: 7,
   elfFluFraction: 0.5,

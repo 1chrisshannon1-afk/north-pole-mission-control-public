@@ -65,6 +65,8 @@ html { font-size: ${size.stageRoot}; }
 .np-finale__code svg { flex: none; width: ${size.stageQr}; height: ${size.stageQr}; border-radius: ${radius.md}; }
 .np-finale__code-text { display: grid; gap: ${space.s1}; min-width: 0; }
 .np-finale__link { font-family: ${font.mono}; font-size: ${text.stageMin}; overflow-wrap: anywhere; }
+.np-finale__audit { margin: 0; font-size: ${text.stageMin}; }
+.np-finale__audit a { color: inherit; text-decoration: underline; }
 .np-finale__hint { margin: 0; font-size: ${text.stageMin}; color: ${colour.muted}; }
 .np-finale__hint kbd { font-family: ${font.mono}; padding: 0 ${space.s2}; border: ${line.thick} solid ${colour.border};
   border-radius: ${radius.sm}; color: ${colour.text}; }

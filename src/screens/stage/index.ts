@@ -1,7 +1,7 @@
 // screens/stage: the projector's screens (lobby, Mission Control, Christmas Eve, finale). Imports
 // the modules above through their interfaces.
 
-export { StageScreen, stagePage } from './StageScreen';
+export { showSeed, StageScreen, stagePage } from './StageScreen';
 export { MissionControl } from './MissionControl';
 export { MissionControlPreview } from './MissionControlPreview';
 export { ChristmasEve } from './ChristmasEve';

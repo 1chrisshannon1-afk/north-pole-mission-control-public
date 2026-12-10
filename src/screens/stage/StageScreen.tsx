@@ -8,7 +8,7 @@ import {
   type PlayerRecord,
   type RemoteBody,
 } from '../../contracts';
-import { askHeadElf, playbookPlanner, type Explainer, type Planner } from '../../head-elf';
+import { playbookPlanner, type Explainer, type Planner } from '../../head-elf';
 import { newCommandId, type RoomService } from '../../room';
 import { isRejected, sleighRoute } from '../../sim-core';
 import {
@@ -31,6 +31,15 @@ import {
   type WalkerScene,
 } from '../../fx';
 import { KitTheme, Mascot, v } from '../../ui-kit';
+import {
+  auditedAsk,
+  auditedExplainer,
+  auditReport,
+  createAuditLog,
+  openAuditReport,
+  recordAccepted,
+  type AuditLog,
+} from './audit';
 import { createCommandFeed, type CommandFeed } from './feed';
 import { ChristmasEve } from './ChristmasEve';
 import { Finale } from './Finale';
@@ -50,8 +59,18 @@ import { useStageRoom } from './useStageRoom';
 
 export { joinUrl } from './lobbyModel';
 
-/** The seed of a show that has no room yet. */
-const SEED = 1224;
+/**
+ * The seed of a new show: a fresh one each time, so no two shows start from the same workshop (the
+ * world's orders, its wishes and every chaos draw follow from it). A `?seed=` in the address fixes it,
+ * so a test or a rehearsal can replay one show exactly. A restored show keeps the seed it began with.
+ */
+export function showSeed(search: string, fresh: () => number): number {
+  const asked = Number(new URLSearchParams(search).get('seed') ?? NaN);
+  return Number.isSafeInteger(asked) && asked > 0 ? asked : fresh();
+}
+
+const freshSeed = (): number =>
+  ((crypto.getRandomValues(new Uint32Array(1))[0] ?? 0) % 2147483646) + 1;
 
 /** The running show: the host (state, loop, save) and the showrunner that rules its phases. */
 interface Session {
@@ -63,6 +82,8 @@ interface Session {
   feed: CommandFeed;
   /** The clock the host and the showrunner run on, which the flight is timed by. */
   clock: Clock;
+  /** Every AI exchange and accepted plan of this show, for the audit page the finale links to. */
+  audit: AuditLog;
 }
 
 const selectPhase = (state: { phase: string }): string => state.phase;
@@ -262,8 +283,21 @@ function Running({
   map: MapStyle;
   sourceUrl: string | null;
 }) {
-  const { host, show, clock, feed } = session;
+  const { host, show, clock, feed, audit } = session;
   const scene = useLiveScene(host.store, host.shadow);
+  // The AI's line for each disaster, written down for the audit as it is asked for.
+  const recordedExplainer = useMemo(
+    () =>
+      explainer === undefined
+        ? undefined
+        : auditedExplainer(
+            audit,
+            explainer,
+            () => host.store.getState(),
+            () => clock.now(),
+          ),
+    [audit, explainer, host, clock],
+  );
   const launched = useSyncExternalStore(
     (listener) => show.subscribe(listener),
     () => show.flight(),
@@ -325,7 +359,25 @@ function Running({
       />
     );
   }
-  if (ending !== null) return <Finale ending={ending} sourceUrl={sourceUrl} />;
+  if (ending !== null) {
+    return (
+      <Finale
+        ending={ending}
+        sourceUrl={sourceUrl}
+        onAudit={() => {
+          openAuditReport(
+            auditReport({
+              log: audit,
+              state: host.store.getState(),
+              players,
+              ending,
+              now: new Date(),
+            }),
+          );
+        }}
+      />
+    );
+  }
   return (
     <FxLayer
       subscribe={subscribe}
@@ -339,9 +391,13 @@ function Running({
         joinUrl={link}
         dispatch={dispatch}
         queueDisaster={(disaster) => show.queueDisaster(disaster)}
-        adoptPlan={(actions) => show.adoptPlan(actions)}
-        askHeadElf={() => askHeadElf(host.store.getState(), planner)}
-        explainer={explainer}
+        adoptPlan={(actions) => {
+          const steps = show.adoptPlan(actions);
+          recordAccepted(audit, host.store.getState(), steps);
+          return steps;
+        }}
+        askHeadElf={() => auditedAsk(audit, host.store.getState(), planner, () => clock.now())}
+        explainer={recordedExplainer}
         remote={feed}
         notices={notices}
         nameOf={(id) => players.find((p) => p.uid === id)?.elfName ?? 'a player'}
@@ -365,7 +421,7 @@ function subscribeToHost(listener: () => void): () => void {
     const clock = browserClock();
     const host = startHost({
       content,
-      seed: SEED,
+      seed: showSeed(window.location.search, freshSeed),
       storage: window.localStorage,
       clock,
       phase: 'lobby',
@@ -385,7 +441,7 @@ function subscribeToHost(listener: () => void): () => void {
         feed.emit(command);
       },
     });
-    running.session = { host, show, remoteKey, clock, feed };
+    running.session = { host, show, remoteKey, clock, feed, audit: createAuditLog() };
     listener();
   }
   return () => {

@@ -5,6 +5,7 @@ import {
   type GameEvent,
   type GameState,
   type Rejected,
+  WORLD_PLAYER,
 } from '../contracts';
 import { tuningValue } from './create';
 import type { StepResult } from './step';
@@ -158,6 +159,23 @@ function perform(s: GameState, action: Action, events: GameEvent[]): void {
         station: null,
         progress: 0,
       });
+      // A wish from the room starts a craze: more of the same toy is ordered in its region, so a
+      // room that wishes a lot gives the elves more to build. Only the room's first wishes do, so
+      // a big room cannot bury the workshop; the world's own wishes never do.
+      const rush = tuningValue(s.content, 'wishRushOrders');
+      const fromRoom = s.audienceWishes.filter((w) => w.playerId !== WORLD_PLAYER).length;
+      if (
+        rush > 0 &&
+        action.playerId !== WORLD_PLAYER &&
+        fromRoom <= tuningValue(s.content, 'wishRushWishes')
+      ) {
+        const region = s.content.cities.find((city) => city.id === action.cityId)?.region;
+        const entry = s.worldDemand.find((d) => d.toyId === action.toyId && d.region === region);
+        if (entry !== undefined) entry.count += rush;
+        else if (region !== undefined) {
+          s.worldDemand.push({ toyId: action.toyId, region, count: rush });
+        }
+      }
       return;
     }
     case 'playDisaster': {

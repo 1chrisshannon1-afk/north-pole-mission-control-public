@@ -92,7 +92,7 @@ test('the golden path, stage and phone, start to the finale', async ({ context }
   await stage.addInitScript(() => {
     window.requestAnimationFrame = () => 0;
   });
-  await stage.goto('/stage');
+  await stage.goto('/stage?seed=1224');
   const phone = await context.newPage();
   await phone.setViewportSize(PHONE);
 

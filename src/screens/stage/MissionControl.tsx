@@ -166,6 +166,8 @@ export function MissionControl({
             : base,
         );
         if (carried) setAccepted({ ...accepted, done: true });
+        // The round is over: the Head Elf's panel steps aside so the room sees the workshop.
+        setAsking(false);
       }
     }
   }, [state, nameOf, accepted]);
@@ -212,6 +214,17 @@ export function MissionControl({
       document.removeEventListener('keydown', onKey);
     };
   }, [dispatch, askHeadElf]);
+  // A Head Elf that could not answer says so for a moment, then steps aside: it never sits over the workshop.
+  const elfFailed = elf.view.status === 'failed';
+  useEffect(() => {
+    if (!elfFailed) return undefined;
+    const timer = setTimeout(() => {
+      setAsking(false);
+    }, NOTE_MS);
+    return () => {
+      clearTimeout(timer);
+    };
+  }, [elfFailed]);
   // A toast is a passing remark: it clears itself, so it never sits over a button for long.
   useEffect(() => {
     if (note === null) return undefined;

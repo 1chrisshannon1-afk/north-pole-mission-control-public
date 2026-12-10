@@ -36,6 +36,8 @@ const fixture: Content = {
     christmasEveDay: 24,
     startStockPerPart: 500,
     startWishesPerToyAndRegion: 60,
+    wishRushOrders: 0,
+    wishRushWishes: 0,
     savedReadinessPercent: 90,
     justSavedReadinessPercent: 70,
     stockLowThreshold: 50,
