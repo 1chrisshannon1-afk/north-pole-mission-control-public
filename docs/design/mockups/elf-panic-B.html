@@ -1,0 +1,683 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Elf Panic B — Running elf</title>
+    <style>
+      :root {
+        --bg: #0b1426;
+        --panel: #14213d;
+        --raised: #1d2d50;
+        --text: #f4f7ff;
+        --muted: #b9c6e4;
+        --border: #6f86b8;
+        --good: #6ee7a0;
+        --warn: #ffd166;
+        --red: #e0102a;
+        --accent: #ffe28a;
+      }
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        background: #000;
+        overflow: hidden;
+        font-family: 'Space Grotesk', system-ui, sans-serif;
+        color: var(--text);
+      }
+      #stage {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        width: 1920px;
+        height: 1080px;
+        background: var(--bg);
+        overflow: hidden;
+      }
+      #world {
+        position: absolute;
+        inset: 0;
+      }
+      .replay {
+        position: absolute;
+        top: 14px;
+        right: 14px;
+        z-index: 20;
+        font: 600 16px system-ui;
+        padding: 6px 12px;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        background: var(--raised);
+        color: var(--muted);
+        cursor: pointer;
+        opacity: 0.7;
+      }
+      .rm {
+        display: none;
+        position: absolute;
+        left: 14px;
+        top: 14px;
+        z-index: 20;
+        font: 600 16px system-ui;
+        color: var(--muted);
+        background: var(--raised);
+        padding: 6px 12px;
+        border-radius: 8px;
+      }
+      /* backdrop: a calm Mission Control */
+      .bd h2 {
+        position: absolute;
+        left: 60px;
+        top: 40px;
+        margin: 0;
+        font-size: 44px;
+        color: var(--muted);
+      }
+      .bd .g {
+        position: absolute;
+        left: 120px;
+        top: 200px;
+        width: 600px;
+        height: 600px;
+        border-radius: 50%;
+        background: conic-gradient(#6ee7a0 61%, #1d2d50 0);
+        display: grid;
+        place-content: center;
+      }
+      .bd .g::before {
+        content: '';
+        position: absolute;
+        inset: 44px;
+        border-radius: 50%;
+        background: var(--bg);
+      }
+      .bd .g b {
+        position: relative;
+        font-size: 200px;
+      }
+      .bd .ps {
+        position: absolute;
+        left: 820px;
+        right: 60px;
+        top: 200px;
+        height: 600px;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 28px;
+      }
+      .bd .ps div {
+        background: var(--panel);
+        border-radius: 24px;
+        padding: 36px;
+        font-size: 56px;
+        font-weight: 700;
+      }
+      .bd .ps small {
+        display: block;
+        font-size: 30px;
+        color: var(--muted);
+        font-weight: 500;
+        margin-bottom: 12px;
+      }
+      .bd .tk {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 130px;
+        background: #0f1c36;
+        display: flex;
+        align-items: center;
+        padding: 0 60px;
+        font-size: 46px;
+      }
+      /* red alarm over everything */
+      #alarm {
+        position: absolute;
+        inset: 0;
+        z-index: 5;
+        pointer-events: none;
+        opacity: 0;
+        background: radial-gradient(circle, rgba(224, 16, 42, 0.15) 30%, rgba(224, 16, 42, 0.75));
+        box-shadow: inset 0 0 0 22px rgba(255, 40, 60, 0.95);
+      }
+      #ov {
+        position: absolute;
+        left: -40px;
+        right: -40px;
+        top: 260px;
+        height: 560px;
+        z-index: 8;
+        background: linear-gradient(180deg, rgba(150, 4, 22, 0.94), rgba(90, 0, 12, 0.94));
+        border-block: 12px solid #fff;
+        display: grid;
+        grid-template-columns: 720px 1fr;
+        align-items: center;
+        opacity: 0;
+        pointer-events: none;
+      }
+      .show #alarm {
+        opacity: 1;
+        animation: alarm 0.6s infinite;
+      }
+      @keyframes alarm {
+        50% {
+          opacity: 0.45;
+          box-shadow: inset 0 0 0 22px rgba(255, 220, 220, 0.95);
+        }
+      }
+      .show #ov {
+        opacity: 1;
+        animation: band 0.35s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+      }
+      @keyframes band {
+        from {
+          transform: scaleY(0);
+        }
+      }
+      .show #ov {
+        border-color: #fff;
+      }
+      .elf {
+        position: absolute;
+        left: 150px;
+        bottom: -30px;
+        width: 560px;
+        height: auto;
+        filter: drop-shadow(0 24px 24px rgba(0, 0, 0, 0.45));
+      }
+      .txt {
+        grid-column: 2;
+        padding-right: 100px;
+      }
+      .txt h1 {
+        font-size: 240px;
+        line-height: 0.95;
+        margin: 0 0 6px;
+        text-shadow: 0 10px 0 rgba(0, 0, 0, 0.25);
+      }
+      .show .txt h1 {
+        animation: slam 0.45s 0.1s cubic-bezier(0.2, 1.6, 0.4, 1) both;
+      }
+      @keyframes slam {
+        from {
+          transform: scale(1.5);
+          opacity: 0;
+        }
+      }
+      .txt .what {
+        font-size: 88px;
+        font-weight: 700;
+        line-height: 1.05;
+      }
+      .txt .row {
+        display: flex;
+        gap: 30px;
+        align-items: center;
+        margin-top: 34px;
+        font-size: 44px;
+      }
+      .txt .hit {
+        background: rgba(0, 0, 0, 0.35);
+        padding: 12px 34px;
+        border-radius: 999px;
+      }
+      .txt .hit b {
+        color: var(--warn);
+      }
+      .txt .by {
+        color: #ffe0dc;
+      }
+      .txt .by b {
+        color: #fff;
+      }
+      /* the running elf: every part on its own beat (transform origins in SVG units) */
+      .elf * {
+        transform-box: view-box;
+      }
+      .run #bob {
+        animation: bob 0.16s ease-in-out infinite alternate;
+      }
+      @keyframes bob {
+        to {
+          transform: translateY(-12px);
+        }
+      }
+      .run #legL {
+        transform-origin: 104px 244px;
+        animation: leg 0.16s ease-in-out infinite alternate;
+      }
+      .run #legR {
+        transform-origin: 136px 244px;
+        animation: leg 0.16s ease-in-out infinite alternate-reverse;
+      }
+      @keyframes leg {
+        from {
+          transform: rotate(26deg);
+        }
+        to {
+          transform: rotate(-26deg);
+        }
+      }
+      .run #armL {
+        transform-origin: 90px 190px;
+        animation: armL 0.19s ease-in-out infinite alternate;
+      }
+      @keyframes armL {
+        from {
+          transform: rotate(-40deg);
+        }
+        to {
+          transform: rotate(30deg);
+        }
+      }
+      .run #armR {
+        transform-origin: 150px 190px;
+        animation: armR 0.23s ease-in-out infinite alternate;
+      }
+      @keyframes armR {
+        from {
+          transform: rotate(40deg);
+        }
+        to {
+          transform: rotate(-30deg);
+        }
+      }
+      .run #head {
+        transform-origin: 120px 182px;
+        animation: head 0.32s ease-in-out infinite alternate;
+      }
+      @keyframes head {
+        from {
+          transform: rotate(-7deg);
+        }
+        to {
+          transform: rotate(7deg);
+        }
+      }
+      .run #hat {
+        transform-origin: 120px 84px;
+        animation: hat 0.16s 0.05s ease-in-out infinite alternate;
+      }
+      @keyframes hat {
+        from {
+          transform: translateY(0) rotate(8deg);
+        }
+        to {
+          transform: translateY(-16px) rotate(-10deg);
+        }
+      }
+      .drop {
+        opacity: 0;
+      }
+      .run .drop {
+        animation: drop 0.8s ease-out infinite;
+      }
+      .run .drop:nth-child(2) {
+        animation-delay: 0.27s;
+      }
+      .run .drop:nth-child(3) {
+        animation-delay: 0.53s;
+      }
+      @keyframes drop {
+        0% {
+          opacity: 0;
+          transform: translate(0, 0);
+        }
+        15% {
+          opacity: 1;
+        }
+        100% {
+          opacity: 0;
+          transform: translate(var(--dx), var(--dy));
+        }
+      }
+      /* small elves scattering across Mission Control */
+      .mini {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 130px;
+        height: 173px;
+        z-index: 9;
+        opacity: 0;
+        pointer-events: none;
+      }
+      .mini svg {
+        width: 100%;
+        height: 100%;
+      }
+      .mini.l svg {
+        transform: scaleX(-1);
+      }
+      .show .mini {
+        animation: scatter 2.7s var(--d) cubic-bezier(0.3, 0.1, 0.6, 1) both;
+      }
+      .show .mini svg use {
+        animation: hop 0.18s ease-in-out infinite alternate;
+      }
+      @keyframes scatter {
+        0% {
+          opacity: 0;
+          transform: translate(var(--x0), var(--y0)) scale(0.4);
+        }
+        10% {
+          opacity: 1;
+          transform: translate(var(--x0), var(--y0)) scale(1);
+        }
+        100% {
+          opacity: 1;
+          transform: translate(var(--x1), var(--y1)) scale(1);
+        }
+      }
+      @keyframes hop {
+        to {
+          transform: translateY(-22px) rotate(6deg);
+        }
+      }
+      /* the screen tilts and shakes */
+      .show #world {
+        animation: tilt 3s ease-out both;
+      }
+      @keyframes tilt {
+        0% {
+          transform: none;
+        }
+        4% {
+          transform: scale(1.05) rotate(-2.5deg) translate(-16px, 8px);
+        }
+        8% {
+          transform: scale(1.05) rotate(2deg) translate(14px, -10px);
+        }
+        12% {
+          transform: scale(1.05) rotate(-1.6deg) translate(-12px, 6px);
+        }
+        16% {
+          transform: scale(1.05) rotate(1.4deg) translate(10px, -4px);
+        }
+        22% {
+          transform: scale(1.05) rotate(-1deg) translate(-8px, 4px);
+        }
+        30% {
+          transform: scale(1.05) rotate(0.8deg) translate(6px, -2px);
+        }
+        40% {
+          transform: scale(1.05) rotate(-1.2deg);
+        }
+        55% {
+          transform: scale(1.05) rotate(1deg);
+        }
+        70% {
+          transform: scale(1.05) rotate(-0.6deg);
+        }
+        85% {
+          transform: scale(1.05) rotate(0.3deg);
+        }
+        100% {
+          transform: scale(1.05) rotate(0);
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          animation: none !important;
+          transition: none !important;
+        }
+        .rm {
+          display: block;
+        }
+        .show .mini {
+          display: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- original artwork: elves drawn for this mock-up -->
+    <svg width="0" height="0" style="position: absolute">
+      <symbol id="mini" viewBox="0 0 240 320">
+        <rect x="94" y="240" width="20" height="52" rx="8" fill="#e0102a" />
+        <rect x="126" y="240" width="20" height="52" rx="8" fill="#e0102a" />
+        <path d="M118 288v14H74q-16 0-14-14z M122 288v14h44q16 0 14-14z" fill="#1b5e3b" />
+        <path
+          d="M90 190Q60 160 50 126M150 190Q180 160 190 126"
+          stroke="#1f8a4c"
+          stroke-width="22"
+          fill="none"
+          stroke-linecap="round"
+        />
+        <circle cx="48" cy="118" r="14" fill="#f6c9a0" />
+        <circle cx="192" cy="118" r="14" fill="#f6c9a0" />
+        <path d="M84 178Q120 168 156 178L178 250Q120 262 62 250Z" fill="#1f8a4c" />
+        <path d="M70 122L16 96Q28 130 72 148Z M170 122L224 96Q212 130 168 148Z" fill="#f2b98c" />
+        <circle cx="120" cy="128" r="54" fill="#f6c9a0" />
+        <ellipse cx="100" cy="122" rx="15" ry="19" fill="#fff" stroke="#3a2414" stroke-width="4" />
+        <ellipse cx="140" cy="122" rx="15" ry="19" fill="#fff" stroke="#3a2414" stroke-width="4" />
+        <circle cx="100" cy="124" r="6" fill="#1a1a2e" />
+        <circle cx="140" cy="124" r="6" fill="#1a1a2e" />
+        <ellipse cx="120" cy="164" rx="13" ry="13" fill="#5a0612" />
+        <path d="M66 84C76 32 130 6 204 22C170 34 168 58 174 84Z" fill="#c8102e" />
+        <rect x="58" y="74" width="124" height="20" rx="10" fill="#f4f7ff" />
+        <circle cx="206" cy="22" r="15" fill="#f4f7ff" />
+      </symbol>
+    </svg>
+    <div id="stage">
+      <button class="replay" onclick="play()">▶ Replay</button>
+      <div class="rm">Reduced motion: still elf, no shaking</div>
+      <div id="world">
+        <div class="bd">
+          <h2>🎅 NORTH POLE MISSION CONTROL · DEC 14</h2>
+          <div class="g"><b>61%</b></div>
+          <div class="ps">
+            <div><small>🔌 ELECTRONICS</small>Running</div>
+            <div><small>🧱 PLASTIC</small>Running low</div>
+            <div><small>🪵 WOODSHOP</small>Running</div>
+            <div><small>🦌 SLEIGH</small>9 reindeer</div>
+          </div>
+          <div class="tk">📱 Jingle Sprinkletoes wished a Drone for Tokyo</div>
+        </div>
+        <div id="alarm"></div>
+        <div id="ov">
+          <svg class="elf" viewBox="0 0 240 320" aria-label="An elf running in panic">
+            <g id="bob">
+              <g id="legL">
+                <rect x="94" y="240" width="20" height="52" rx="8" fill="#e0102a" />
+                <path d="M94 254h20M94 270h20M94 286h20" stroke="#fff" stroke-width="6" />
+                <path d="M118 288v14H74q-16 0-14-14q2 4 10 2z" fill="#1b5e3b" />
+              </g>
+              <g id="legR">
+                <rect x="126" y="240" width="20" height="52" rx="8" fill="#e0102a" />
+                <path d="M126 254h20M126 270h20M126 286h20" stroke="#fff" stroke-width="6" />
+                <path d="M122 288v14h44q16 0 14-14q-2 4-10 2z" fill="#1b5e3b" />
+              </g>
+              <g id="armL">
+                <path
+                  d="M90 190Q60 160 50 126"
+                  stroke="#1f8a4c"
+                  stroke-width="20"
+                  fill="none"
+                  stroke-linecap="round"
+                />
+                <circle cx="48" cy="118" r="13" fill="#f6c9a0" />
+                <path
+                  d="M40 108l-6-10M48 105v-12M56 108l6-10"
+                  stroke="#f6c9a0"
+                  stroke-width="6"
+                  stroke-linecap="round"
+                />
+              </g>
+              <g id="armR">
+                <path
+                  d="M150 190Q180 160 190 126"
+                  stroke="#1f8a4c"
+                  stroke-width="20"
+                  fill="none"
+                  stroke-linecap="round"
+                />
+                <circle cx="192" cy="118" r="13" fill="#f6c9a0" />
+                <path
+                  d="M184 108l-6-10M192 105v-12M200 108l6-10"
+                  stroke="#f6c9a0"
+                  stroke-width="6"
+                  stroke-linecap="round"
+                />
+              </g>
+              <path d="M84 178Q120 168 156 178L178 250Q120 262 62 250Z" fill="#1f8a4c" />
+              <path
+                d="M62 250l12 10 12-8 12 10 12-8 10 8 10-8 12 8 12-10 12 8 12-10"
+                stroke="#ffd166"
+                stroke-width="5"
+                fill="none"
+                stroke-linejoin="round"
+              />
+              <rect x="70" y="222" width="100" height="14" fill="#3a2414" />
+              <rect
+                x="108"
+                y="219"
+                width="24"
+                height="20"
+                rx="3"
+                fill="none"
+                stroke="#ffd166"
+                stroke-width="5"
+              />
+              <path d="M90 176L120 200L150 176Q120 186 90 176Z" fill="#e0102a" />
+              <g id="head">
+                <path d="M70 122L16 96Q28 130 72 148Z" fill="#f2b98c" />
+                <path d="M62 126L32 108Q40 128 64 138Z" fill="#e39a72" />
+                <path d="M170 122L224 96Q212 130 168 148Z" fill="#f2b98c" />
+                <path d="M178 126L208 108Q200 128 176 138Z" fill="#e39a72" />
+                <circle cx="120" cy="128" r="54" fill="#f6c9a0" />
+                <circle cx="86" cy="150" r="9" fill="#f59a9a" opacity=".6" />
+                <circle cx="154" cy="150" r="9" fill="#f59a9a" opacity=".6" />
+                <path
+                  d="M84 98Q98 86 112 96M128 96Q142 86 156 98"
+                  stroke="#8a4b22"
+                  stroke-width="5"
+                  fill="none"
+                  stroke-linecap="round"
+                />
+                <ellipse
+                  cx="100"
+                  cy="122"
+                  rx="15"
+                  ry="19"
+                  fill="#fff"
+                  stroke="#3a2414"
+                  stroke-width="3"
+                />
+                <circle cx="100" cy="124" r="5" fill="#1a1a2e" />
+                <ellipse
+                  cx="140"
+                  cy="122"
+                  rx="15"
+                  ry="19"
+                  fill="#fff"
+                  stroke="#3a2414"
+                  stroke-width="3"
+                />
+                <circle cx="140" cy="124" r="5" fill="#1a1a2e" />
+                <circle cx="120" cy="144" r="6" fill="#ef9f78" />
+                <ellipse cx="120" cy="164" rx="13" ry="13" fill="#5a0612" />
+                <path d="M110 170q10-7 20 0q-10 7-20 0z" fill="#ff7a8a" />
+                <g id="hat">
+                  <path d="M66 84C76 32 130 6 204 22C170 34 168 58 174 84Z" fill="#1f8a4c" />
+                  <path
+                    d="M96 80C108 44 140 24 180 22"
+                    stroke="#2fae63"
+                    stroke-width="6"
+                    fill="none"
+                    stroke-linecap="round"
+                  />
+                  <rect x="58" y="74" width="124" height="20" rx="10" fill="#f4f7ff" />
+                  <circle cx="206" cy="22" r="14" fill="#f4f7ff" />
+                </g>
+                <g fill="#8fd3ff" stroke="#fff" stroke-width="2">
+                  <path
+                    class="drop"
+                    style="--dx: -34px; --dy: -26px"
+                    d="M58 92q8 12 0 18q-8-6 0-18z"
+                  />
+                  <path
+                    class="drop"
+                    style="--dx: 38px; --dy: -30px"
+                    d="M182 92q8 12 0 18q-8-6 0-18z"
+                  />
+                  <path
+                    class="drop"
+                    style="--dx: -40px; --dy: 6px"
+                    d="M66 118q8 12 0 18q-8-6 0-18z"
+                  />
+                </g>
+              </g>
+            </g>
+          </svg>
+          <div class="txt">
+            <h1>BLIZZARD!</h1>
+            <div class="what">The Woodshop is snowed in</div>
+            <div class="row">
+              <span class="hit">Readiness <b>61% → 55%</b></span
+              ><span class="by">📱 played by <b>Twinkle Frostbeard</b></span>
+            </div>
+          </div>
+        </div>
+        <div class="mini r" style="--x0: 820px; --y0: 90px; --x1: 2000px; --y1: 40px; --d: 0s">
+          <svg viewBox="0 0 240 320"><use href="#mini" /></svg>
+        </div>
+        <div class="mini l" style="--x0: 760px; --y0: 100px; --x1: -200px; --y1: 60px; --d: 0.1s">
+          <svg viewBox="0 0 240 320"><use href="#mini" /></svg>
+        </div>
+        <div
+          class="mini r"
+          style="--x0: 1000px; --y0: 860px; --x1: 2050px; --y1: 900px; --d: 0.05s"
+        >
+          <svg viewBox="0 0 240 320"><use href="#mini" /></svg>
+        </div>
+        <div class="mini l" style="--x0: 900px; --y0: 870px; --x1: -220px; --y1: 880px; --d: 0.2s">
+          <svg viewBox="0 0 240 320"><use href="#mini" /></svg>
+        </div>
+        <div
+          class="mini r"
+          style="--x0: 1300px; --y0: 80px; --x1: 2050px; --y1: -180px; --d: 0.35s"
+        >
+          <svg viewBox="0 0 240 320"><use href="#mini" /></svg>
+        </div>
+        <div class="mini l" style="--x0: 500px; --y0: 880px; --x1: -200px; --y1: 1100px; --d: 0.3s">
+          <svg viewBox="0 0 240 320"><use href="#mini" /></svg>
+        </div>
+        <div
+          class="mini r"
+          style="--x0: 1500px; --y0: 880px; --x1: 2050px; --y1: 760px; --d: 0.45s"
+        >
+          <svg viewBox="0 0 240 320"><use href="#mini" /></svg>
+        </div>
+      </div>
+    </div>
+    <script>
+      const st = document.getElementById('stage'),
+        elf = document.querySelector('.elf');
+      function fit() {
+        const s = Math.min(innerWidth / 1920, innerHeight / 1080);
+        st.style.transform = `translate(-50%,-50%) scale(${s})`;
+      }
+      addEventListener('resize', fit);
+      fit();
+      let t;
+      function play() {
+        clearTimeout(t);
+        st.classList.remove('show');
+        elf.classList.remove('run');
+        void st.offsetWidth;
+        st.classList.add('show');
+        elf.classList.add('run');
+        t = setTimeout(() => {
+          st.classList.remove('show');
+          elf.classList.remove('run');
+        }, 3200);
+      }
+      setTimeout(play, 600);
+    </script>
+  </body>
+</html>

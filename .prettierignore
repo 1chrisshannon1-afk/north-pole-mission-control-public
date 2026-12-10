@@ -1,0 +1,9 @@
+dist
+coverage
+node_modules
+package-lock.json
+# Prose is wrapped by hand; Prettier formats code only.
+*.md
+dist-server
+test-results
+playwright-report

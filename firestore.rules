@@ -1,0 +1,163 @@
+// Security rules for the room (docs/architecture.md, "The room"). Browsers sign in anonymously.
+// The room's creator is its host. Only the host writes the snapshot; a player writes one record
+// of their own, once, and commands of the shapes in src/contracts/command.ts, as themselves.
+// Tested against the emulator: `npm run test:emulator`. Deployed by `npm run deploy:rules`.
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function roomPath(room) {
+      return /databases/$(database)/documents/rooms/$(room);
+    }
+
+    function isHost(room) {
+      return signedIn() && get(roomPath(room)).data.hostUid == request.auth.uid;
+    }
+
+    // Exactly these keys, no more and no fewer.
+    function exactly(data, keys) {
+      return data.keys().hasOnly(keys) && data.keys().hasAll(keys);
+    }
+
+    function shortText(value, most) {
+      return value is string && value.size() >= 1 && value.size() <= most;
+    }
+
+    function phase(value) {
+      return value in ['lobby', 'running', 'christmasEve', 'finale'];
+    }
+
+    function disaster(value) {
+      return value in ['blizzard', 'elfFlu', 'glitterShortage', 'blitzenMissing', 'noseFlicker',
+                       'toyCraze', 'conveyorJam', 'ovenBreaks'];
+    }
+
+    // rooms/{room}: the host creates it, and later changes only its phase. A room code is four
+    // capital letters, and a room is read by its code: the rooms cannot be listed.
+    match /rooms/{room} {
+      allow get: if signedIn();
+      allow create: if signedIn()
+        && room.matches('[A-Z]{4}')
+        && exactly(request.resource.data, ['hostUid', 'phase', 'createdAt', 'expiresAt'])
+        && request.resource.data.hostUid == request.auth.uid
+        && phase(request.resource.data.phase)
+        && request.resource.data.createdAt is timestamp
+        && request.resource.data.expiresAt is timestamp
+        && request.resource.data.expiresAt > request.time
+        && request.resource.data.expiresAt <= request.time + duration.value(1, 'd');
+      allow update: if isHost(room)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['phase'])
+        && phase(request.resource.data.phase);
+      allow delete: if false;
+
+      // rooms/{room}/public/snapshot: what the phones read. Only the host writes it.
+      match /public/snapshot {
+        allow get: if signedIn();
+        allow create, update: if isHost(room) && validSnapshot(request.resource.data);
+        allow delete: if false;
+      }
+
+      // rooms/{room}/players/{uid}: a player's own record, written once. The record's `uid` is
+      // the name the player goes by in the game; the commands below must carry it.
+      match /players/{player} {
+        allow get: if signedIn() && (player == request.auth.uid || isHost(room));
+        allow list: if isHost(room);
+        allow create: if signedIn()
+          && player == request.auth.uid
+          && exists(roomPath(room))
+          && exactly(request.resource.data, ['uid', 'elfName'])
+          && shortText(request.resource.data.uid, 64)
+          && shortText(request.resource.data.elfName, 40);
+        allow update, delete: if false;
+      }
+
+      // rooms/{room}/commands/{id}: asks for the host to act on. Anyone signed in may add one of
+      // an allowed shape; nobody changes or removes one; only the host reads them.
+      match /commands/{command} {
+        allow read: if isHost(room);
+        allow create: if signedIn() && exists(roomPath(room)) && validCommand(room, request.resource.data);
+        allow update, delete: if false;
+      }
+    }
+
+    function validSnapshot(s) {
+      // The round fields are optional: the stage adds them once rounds start.
+      return s.keys().hasAll(['version', 'phase', 'date', 'readiness', 'ghost', 'lastDisaster',
+                              'wishes', 'playerCount', 'leaderboard'])
+        && s.keys().hasOnly(['version', 'phase', 'date', 'readiness', 'ghost', 'lastDisaster',
+                             'wishes', 'playerCount', 'leaderboard', 'round', 'lastRound',
+                             'chaosSlot', 'ending'])
+        && (!('round' in s) || s.round == null || s.round is map)
+        && (!('lastRound' in s) || s.lastRound == null || s.lastRound is map)
+        && (!('ending' in s)
+            || (s.ending is map && s.ending.keys().hasOnly(['outcome', 'why'])
+                && s.ending.outcome in ['saved', 'justSaved', 'cancelled']
+                && s.ending.why is string && s.ending.why.size() >= 1 && s.ending.why.size() <= 300))
+        && (!('chaosSlot' in s)
+            || s.chaosSlot in ['open', 'roundOn', 'slotTaken', 'calm', 'noneLeft'])
+        && s.version == 1
+        && phase(s.phase)
+        && s.date is int && s.date >= 1 && s.date <= 24
+        && s.readiness is number && s.readiness >= 0 && s.readiness <= 100
+        && s.ghost is number && s.ghost >= 0 && s.ghost <= 100
+        && (s.lastDisaster == null || disaster(s.lastDisaster))
+        && s.wishes is list && s.wishes.size() <= 1000
+        && s.playerCount is int && s.playerCount >= 0
+        && s.leaderboard is list && s.leaderboard.size() <= 200;
+    }
+
+    // A player's command carries the uid the player registered with in this room.
+    function isThePlayer(room, uid) {
+      let record = /databases/$(database)/documents/rooms/$(room)/players/$(request.auth.uid);
+      return exists(record) && get(record).data.uid == uid;
+    }
+
+    function noPayload(p) {
+      return p.keys().size() == 0;
+    }
+
+    function validCommand(room, c) {
+      return c.keys().hasAll(['id', 'uid', 'ts', 'type', 'payload'])
+        && c.payload is map
+        && shortText(c.id, 64)
+        && shortText(c.uid, 64)
+        && c.ts is int && c.ts >= 0
+        && (
+          // A player's phone.
+          (exactly(c, ['id', 'uid', 'ts', 'type', 'payload'])
+            && isThePlayer(room, c.uid)
+            && (
+              (c.type == 'makeWish'
+                && exactly(c.payload, ['toyId', 'cityId'])
+                && shortText(c.payload.toyId, 64)
+                && shortText(c.payload.cityId, 64))
+              || (c.type == 'playChaosCard'
+                && exactly(c.payload, ['card'])
+                && c.payload.card in [0, 1, 2])
+              // A batch of taps on the open round; the cap is HELP_FIX_MAX_TAPS in src/contracts/round.ts.
+              || (c.type == 'helpFix'
+                && exactly(c.payload, ['roundId', 'taps'])
+                && shortText(c.payload.roundId, 64)
+                && c.payload.taps is int && c.payload.taps >= 1 && c.payload.taps <= 20)
+            ))
+          // The presenter's remote: the command carries the remote's key, which the host checks.
+          || (exactly(c, ['id', 'uid', 'ts', 'type', 'payload', 'key'])
+            && c.uid == request.auth.uid
+            && shortText(c.key, 128)
+            && (
+              (c.type in ['start', 'askHeadElf', 'approvePlan', 'jumpToChristmasEve', 'launch',
+                          'showDoNothing', 'rewind', 'reset', 'fixRound'] && noPayload(c.payload))
+              || (c.type == 'pause' && exactly(c.payload, ['paused']) && c.payload.paused is bool)
+              || (c.type == 'setSpeed' && exactly(c.payload, ['speed']) && c.payload.speed in [1, 10, 60])
+              || (c.type == 'playDisaster' && exactly(c.payload, ['disaster']) && disaster(c.payload.disaster))
+              || (c.type == 'mute' && exactly(c.payload, ['muted']) && c.payload.muted is bool)
+            ))
+        );
+    }
+  }
+}

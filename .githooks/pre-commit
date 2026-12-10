@@ -1,0 +1,11 @@
+#!/bin/sh
+# The gate, before a commit is written: secret scan, typecheck, lint, module boundaries, tests.
+# Installed by `npm install` (the `prepare` script points git at this folder). Never skip it.
+set -eu
+cd "$(git rev-parse --show-toplevel)"
+
+tools/secret-scan.sh --staged
+npm run typecheck
+npm run lint
+npm run boundaries
+npm test

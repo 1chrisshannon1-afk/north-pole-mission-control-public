@@ -1,0 +1,5 @@
+#!/bin/sh
+# Refuses a commit message that is not a conventional commit.
+set -eu
+cd "$(git rev-parse --show-toplevel)"
+exec node tools/check-commit-msg.mjs "$1"

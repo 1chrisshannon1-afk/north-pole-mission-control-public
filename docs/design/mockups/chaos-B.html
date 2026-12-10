@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Chaos B — Alarm stripes</title>
+    <style>
+      :root {
+        --bg: #0b1426;
+        --panel: #14213d;
+        --raised: #1d2d50;
+        --text: #f4f7ff;
+        --muted: #b9c6e4;
+        --border: #6f86b8;
+        --warn: #ffd166;
+        --red: #e0102a;
+      }
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        background: #000;
+        overflow: hidden;
+        font-family: 'Space Grotesk', system-ui, sans-serif;
+        color: var(--text);
+      }
+      #stage {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        width: 1920px;
+        height: 1080px;
+        background: var(--bg);
+        overflow: hidden;
+      }
+      .replay {
+        position: absolute;
+        top: 14px;
+        right: 14px;
+        z-index: 20;
+        font: 600 16px system-ui;
+        padding: 6px 12px;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        background: var(--raised);
+        color: var(--muted);
+        cursor: pointer;
+        opacity: 0.7;
+      }
+      .bd h2 {
+        position: absolute;
+        left: 60px;
+        top: 40px;
+        margin: 0;
+        font-size: 44px;
+        color: var(--muted);
+      }
+      .bd .g {
+        position: absolute;
+        left: 120px;
+        top: 200px;
+        width: 600px;
+        height: 600px;
+        border-radius: 50%;
+        background: conic-gradient(#6ee7a0 61%, #1d2d50 0);
+        display: grid;
+        place-content: center;
+      }
+      .bd .g::before {
+        content: '';
+        position: absolute;
+        inset: 44px;
+        border-radius: 50%;
+        background: var(--bg);
+      }
+      .bd .g b {
+        position: relative;
+        font-size: 200px;
+      }
+      .bd .ps {
+        position: absolute;
+        left: 820px;
+        right: 60px;
+        top: 200px;
+        height: 600px;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 28px;
+      }
+      .bd .ps div {
+        background: var(--panel);
+        border-radius: 24px;
+        padding: 36px;
+        font-size: 56px;
+        font-weight: 700;
+      }
+      .bd .ps small {
+        display: block;
+        font-size: 30px;
+        color: var(--muted);
+        font-weight: 500;
+        margin-bottom: 12px;
+      }
+      .bd .tk {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 130px;
+        background: #0f1c36;
+        display: flex;
+        align-items: center;
+        padding: 0 60px;
+        font-size: 46px;
+      }
+      /* takeover */
+      #ov {
+        position: absolute;
+        inset: 0;
+        z-index: 10;
+        background: rgba(150, 0, 18, 0.62);
+        opacity: 0;
+        pointer-events: none;
+      }
+      #ov.show {
+        animation: fade 3.3s both;
+      }
+      @keyframes fade {
+        0%,
+        100% {
+          opacity: 0;
+        }
+        6%,
+        88% {
+          opacity: 1;
+        }
+      }
+      .stripe {
+        position: absolute;
+        left: 0;
+        right: 0;
+        height: 120px;
+        background: repeating-linear-gradient(-45deg, #ffd166 0 60px, #1a0004 60px 120px);
+        background-size: 170px 120px;
+        animation: slide 0.6s linear infinite;
+      }
+      .stripe.t {
+        top: 0;
+      }
+      .stripe.b {
+        bottom: 0;
+        animation-direction: reverse;
+      }
+      @keyframes slide {
+        to {
+          background-position: 170px 0;
+        }
+      }
+      .lamp {
+        position: absolute;
+        top: 150px;
+        font-size: 120px;
+        animation: spin 1s linear infinite;
+      }
+      .lamp.l {
+        left: 80px;
+      }
+      .lamp.r {
+        right: 80px;
+      }
+      @keyframes spin {
+        50% {
+          filter: brightness(2) drop-shadow(0 0 40px red);
+        }
+      }
+      .box {
+        position: absolute;
+        left: 220px;
+        right: 220px;
+        top: 200px;
+        bottom: 200px;
+        background: rgba(10, 0, 4, 0.78);
+        border: 8px solid #ffd166;
+        border-radius: 30px;
+        display: flex;
+        align-items: center;
+        gap: 70px;
+        padding: 0 90px;
+      }
+      .timer {
+        width: 340px;
+        height: 340px;
+        flex: none;
+        position: relative;
+      }
+      .timer svg {
+        width: 100%;
+        height: 100%;
+        transform: rotate(-90deg);
+      }
+      .timer circle.run {
+        stroke-dasharray: 1005;
+        animation: drain 3s linear both;
+      }
+      .show .timer circle.run {
+        animation-play-state: running;
+      }
+      @keyframes drain {
+        to {
+          stroke-dashoffset: 1005;
+        }
+      }
+      .timer b {
+        position: absolute;
+        inset: 0;
+        display: grid;
+        place-content: center;
+        font-size: 200px;
+        color: #ffd166;
+      }
+      .txt .k {
+        font-size: 44px;
+        letter-spacing: 0.3em;
+        color: #ffd166;
+        font-weight: 700;
+      }
+      .txt h1 {
+        font-size: 130px;
+        margin: 6px 0 0;
+        line-height: 1;
+      }
+      .txt .w {
+        font-size: 60px;
+        font-weight: 700;
+        margin-top: 16px;
+      }
+      .txt .row {
+        display: flex;
+        gap: 26px;
+        margin-top: 40px;
+        font-size: 42px;
+      }
+      .txt .row span {
+        background: #e0102a;
+        padding: 12px 28px;
+        border-radius: 14px;
+      }
+      .txt .row span.p {
+        background: rgba(255, 255, 255, 0.12);
+      }
+    </style>
+  </head>
+  <body>
+    <div id="stage">
+      <button class="replay" onclick="play()">▶ Replay</button>
+      <div class="bd">
+        <h2>🎅 NORTH POLE MISSION CONTROL · DEC 14</h2>
+        <div class="g"><b>61%</b></div>
+        <div class="ps">
+          <div><small>🔌 ELECTRONICS</small>Running</div>
+          <div><small>🧱 PLASTIC</small>Running low</div>
+          <div><small>🪵 WOODSHOP</small>Running</div>
+          <div><small>🦌 SLEIGH</small>9 reindeer</div>
+        </div>
+        <div class="tk">📱 Jingle Sprinkletoes wished a Drone for Tokyo</div>
+      </div>
+      <div id="ov">
+        <div class="stripe t"></div>
+        <div class="stripe b"></div>
+        <div class="lamp l">🚨</div>
+        <div class="lamp r">🚨</div>
+        <div class="box">
+          <div class="timer">
+            <svg viewBox="0 0 340 340">
+              <circle
+                cx="170"
+                cy="170"
+                r="160"
+                fill="none"
+                stroke="rgba(255,255,255,.12)"
+                stroke-width="18"
+              />
+              <circle
+                class="run"
+                cx="170"
+                cy="170"
+                r="160"
+                fill="none"
+                stroke="#ffd166"
+                stroke-width="18"
+              /></svg
+            ><b id="n">3</b>
+          </div>
+          <div class="txt">
+            <div class="k">⚠ CHAOS ALERT</div>
+            <h1>🌨️ BLIZZARD!</h1>
+            <div class="w">The Woodshop is snowed in</div>
+            <div class="row">
+              <span>−6% Readiness</span><span class="p">📱 Twinkle Frostbeard</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <script>
+      const st = document.getElementById('stage');
+      function fit() {
+        const s = Math.min(innerWidth / 1920, innerHeight / 1080);
+        st.style.transform = `translate(-50%,-50%) scale(${s})`;
+      }
+      addEventListener('resize', fit);
+      fit();
+      let t;
+      function play() {
+        clearInterval(t);
+        ov.classList.remove('show');
+        const c = ov.querySelector('.run');
+        c.style.animation = 'none';
+        void ov.offsetWidth;
+        c.style.animation = '';
+        ov.classList.add('show');
+        let k = 3;
+        n.textContent = k;
+        t = setInterval(() => {
+          k--;
+          if (k > 0) n.textContent = k;
+          else clearInterval(t);
+        }, 1000);
+      }
+      setTimeout(play, 600);
+    </script>
+  </body>
+</html>

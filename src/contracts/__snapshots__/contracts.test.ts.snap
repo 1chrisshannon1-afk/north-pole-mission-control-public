@@ -1,0 +1,198 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`JSON Schema of the recovery actions > is generated and matches the snapshot 1`] = `
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "oneOf": [
+    {
+      "additionalProperties": false,
+      "properties": {
+        "station": {
+          "enum": [
+            "woodshop",
+            "electronics",
+            "dollsAndPlush",
+            "paintShop",
+            "wrapping",
+            "qualityCheck",
+          ],
+          "type": "string",
+        },
+        "teamId": {
+          "minLength": 1,
+          "type": "string",
+        },
+        "type": {
+          "const": "assignTeam",
+          "type": "string",
+        },
+      },
+      "required": [
+        "type",
+        "teamId",
+        "station",
+      ],
+      "type": "object",
+    },
+    {
+      "additionalProperties": false,
+      "properties": {
+        "teamId": {
+          "minLength": 1,
+          "type": "string",
+        },
+        "type": {
+          "const": "cocoaBreak",
+          "type": "string",
+        },
+      },
+      "required": [
+        "type",
+        "teamId",
+      ],
+      "type": "object",
+    },
+    {
+      "additionalProperties": false,
+      "properties": {
+        "part": {
+          "enum": [
+            "wood",
+            "plastic",
+            "electronics",
+            "fabric",
+            "paint",
+            "wrapping",
+          ],
+          "type": "string",
+        },
+        "quantity": {
+          "maximum": 9007199254740991,
+          "minimum": 1,
+          "type": "integer",
+        },
+        "type": {
+          "const": "reorder",
+          "type": "string",
+        },
+      },
+      "required": [
+        "type",
+        "part",
+        "quantity",
+      ],
+      "type": "object",
+    },
+    {
+      "additionalProperties": false,
+      "properties": {
+        "reindeerId": {
+          "minLength": 1,
+          "type": "string",
+        },
+        "type": {
+          "const": "searchParty",
+          "type": "string",
+        },
+      },
+      "required": [
+        "type",
+        "reindeerId",
+      ],
+      "type": "object",
+    },
+    {
+      "additionalProperties": false,
+      "properties": {
+        "teamId": {
+          "minLength": 1,
+          "type": "string",
+        },
+        "type": {
+          "const": "overtime",
+          "type": "string",
+        },
+      },
+      "required": [
+        "type",
+        "teamId",
+      ],
+      "type": "object",
+    },
+    {
+      "additionalProperties": false,
+      "properties": {
+        "toyId": {
+          "minLength": 1,
+          "type": "string",
+        },
+        "type": {
+          "const": "prioritize",
+          "type": "string",
+        },
+      },
+      "required": [
+        "type",
+        "toyId",
+      ],
+      "type": "object",
+    },
+    {
+      "additionalProperties": false,
+      "properties": {
+        "station": {
+          "enum": [
+            "woodshop",
+            "electronics",
+            "dollsAndPlush",
+            "paintShop",
+            "wrapping",
+            "qualityCheck",
+          ],
+          "type": "string",
+        },
+        "type": {
+          "const": "repair",
+          "type": "string",
+        },
+      },
+      "required": [
+        "type",
+        "station",
+      ],
+      "type": "object",
+    },
+    {
+      "additionalProperties": false,
+      "properties": {
+        "teamId": {
+          "minLength": 1,
+          "type": "string",
+        },
+        "type": {
+          "const": "nurseTeam",
+          "type": "string",
+        },
+      },
+      "required": [
+        "type",
+        "teamId",
+      ],
+      "type": "object",
+    },
+    {
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "clearFog",
+          "type": "string",
+        },
+      },
+      "required": [
+        "type",
+      ],
+      "type": "object",
+    },
+  ],
+}
+`;

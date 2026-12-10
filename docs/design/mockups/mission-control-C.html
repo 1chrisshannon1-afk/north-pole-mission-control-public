@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Mission Control C — Single story</title>
+    <style>
+      :root {
+        --bg: #0b1426;
+        --panel: #14213d;
+        --raised: #1d2d50;
+        --text: #f4f7ff;
+        --muted: #b9c6e4;
+        --border: #6f86b8;
+        --good: #6ee7a0;
+        --warn: #ffd166;
+        --bad: #ffa59b;
+        --red: #e0102a;
+        --accent: #ffe28a;
+      }
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        background: #000;
+        overflow: hidden;
+        font-family: 'Space Grotesk', system-ui, sans-serif;
+        color: var(--text);
+      }
+      #stage {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        width: 1920px;
+        height: 1080px;
+        background: var(--bg);
+        overflow: hidden;
+        transition: background 0.8s;
+      }
+      .problem#stage {
+        background: radial-gradient(circle at 35% 50%, #3a0710, #120610 75%);
+      }
+      .tog {
+        position: absolute;
+        top: 14px;
+        right: 14px;
+        z-index: 9;
+        font: 600 16px system-ui;
+        padding: 6px 12px;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        background: var(--raised);
+        color: var(--muted);
+        cursor: pointer;
+        opacity: 0.7;
+      }
+      .wish {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 110px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 20px;
+        font-size: 40px;
+        color: var(--muted);
+        background: rgba(255, 255, 255, 0.04);
+      }
+      .wish b {
+        color: var(--accent);
+      }
+      #wishTxt {
+        transition: opacity 0.4s;
+      }
+      .date {
+        position: absolute;
+        top: 150px;
+        left: 100px;
+        font-size: 40px;
+        color: var(--muted);
+        letter-spacing: 0.08em;
+      }
+      .date b {
+        color: var(--text);
+      }
+      .story {
+        position: absolute;
+        left: 100px;
+        top: 230px;
+        width: 1080px;
+      }
+      .tag {
+        display: inline-block;
+        font-size: 34px;
+        font-weight: 700;
+        padding: 10px 26px;
+        border-radius: 999px;
+        background: #12402a;
+        color: var(--good);
+        letter-spacing: 0.08em;
+      }
+      .problem .tag {
+        background: var(--red);
+        color: #fff;
+        animation: throb 1.2s infinite;
+      }
+      @keyframes throb {
+        50% {
+          transform: scale(1.06);
+        }
+      }
+      h1 {
+        font-size: 104px;
+        line-height: 1.02;
+        margin: 30px 0 22px;
+        font-weight: 700;
+        letter-spacing: -0.01em;
+      }
+      h1 em {
+        font-style: normal;
+        color: var(--good);
+      }
+      .problem h1 em {
+        color: #ff6b6b;
+      }
+      .sub {
+        font-size: 48px;
+        color: var(--muted);
+        line-height: 1.25;
+      }
+      .gauge {
+        position: absolute;
+        right: 110px;
+        top: 220px;
+        width: 560px;
+        text-align: center;
+      }
+      .gauge .ring {
+        width: 560px;
+        height: 560px;
+        border-radius: 50%;
+        display: grid;
+        place-content: center;
+        background: conic-gradient(var(--c, #6ee7a0) calc(var(--v, 61) * 1%), #1d2d50 0);
+        transition: --v 1s;
+        position: relative;
+      }
+      .gauge .ring::before {
+        content: '';
+        position: absolute;
+        inset: 44px;
+        border-radius: 50%;
+        background: var(--bg);
+      }
+      .problem .gauge .ring::before {
+        background: #2a0810;
+      }
+      .gauge .ring b {
+        position: relative;
+        font-size: 190px;
+        line-height: 1;
+      }
+      .gauge .lbl {
+        font-size: 36px;
+        color: var(--muted);
+        letter-spacing: 0.1em;
+        margin-top: 24px;
+      }
+      .strip {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 150px;
+        display: flex;
+        background: #0f1c36;
+        border-top: 3px solid #2a3c66;
+      }
+      .chip {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 16px;
+        font-size: 38px;
+        border-right: 2px solid #2a3c66;
+        transition: background 0.5s;
+      }
+      .chip:last-child {
+        border: 0;
+      }
+      .chip span {
+        font-size: 56px;
+      }
+      .chip small {
+        display: block;
+        font-size: 24px;
+        color: var(--muted);
+        letter-spacing: 0.08em;
+      }
+      .problem .chip.bad {
+        background: var(--red);
+      }
+      .problem .chip.bad small {
+        color: #ffe0dc;
+      }
+      .problem .chip.low {
+        background: #5a4510;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="stage">
+      <button class="tog" onclick="toggle()">Toggle calm / problem</button>
+      <div class="wish">📱 <span id="wishTxt"></span></div>
+      <div class="date"><b>DEC 14</b> · 10 DAYS TO CHRISTMAS EVE</div>
+      <div class="story">
+        <div class="tag" id="tag">✅ ALL GOOD</div>
+        <h1 id="head">Christmas is <em>on track.</em></h1>
+        <div class="sub" id="sub">Every station is keeping up. Keep the wishes coming!</div>
+      </div>
+      <div class="gauge">
+        <div class="ring" id="ring"><b id="pct">61%</b></div>
+        <div class="lbl">CHRISTMAS READINESS</div>
+      </div>
+      <div class="strip">
+        <div class="chip bad">
+          <span>🔌</span>
+          <div>Electronics<small id="e">RUNNING</small></div>
+        </div>
+        <div class="chip low">
+          <span>🧱</span>
+          <div>Plastic<small id="pl">STOCKED</small></div>
+        </div>
+        <div class="chip">
+          <span>🪵</span>
+          <div>Woodshop<small>RUNNING</small></div>
+        </div>
+        <div class="chip">
+          <span>🎀</span>
+          <div>Wrapping<small>RUNNING</small></div>
+        </div>
+        <div class="chip">
+          <span>🦌</span>
+          <div>Sleigh<small>9 REINDEER</small></div>
+        </div>
+      </div>
+    </div>
+    <script>
+      const st = document.getElementById('stage');
+      function fit() {
+        const s = Math.min(innerWidth / 1920, innerHeight / 1080);
+        st.style.transform = `translate(-50%,-50%) scale(${s})`;
+      }
+      addEventListener('resize', fit);
+      fit();
+      function toggle() {
+        const p = st.classList.toggle('problem');
+        tag.textContent = p ? '⚠ PROBLEM' : '✅ ALL GOOD';
+        head.innerHTML = p
+          ? 'Electronics can’t keep up. <em>Christmas is slipping.</em>'
+          : 'Christmas is <em>on track.</em>';
+        sub.textContent = p
+          ? 'Toys are piling up waiting for chips — and plastic runs out in 2 days.'
+          : 'Every station is keeping up. Keep the wishes coming!';
+        pct.textContent = p ? '55%' : '61%';
+        ring.style.setProperty('--v', p ? 55 : 61);
+        ring.style.setProperty('--c', p ? '#e0102a' : '#6ee7a0');
+        e.textContent = p ? 'BOTTLENECK' : 'RUNNING';
+        pl.textContent = p ? '2 DAYS LEFT' : 'STOCKED';
+      }
+      const wishes = [
+        ['Jingle Sprinkletoes', 'a Drone 🚁', 'Tokyo'],
+        ['Pip Candycane', 'a Teddy 🧸', 'Lagos'],
+        ['Holly Gumdrop', 'a Bike 🚲', 'Lima'],
+      ];
+      let i = 0;
+      function next() {
+        const w = wishes[i++ % wishes.length];
+        wishTxt.style.opacity = 0;
+        setTimeout(() => {
+          wishTxt.innerHTML = `<b>${w[0]}</b> wished ${w[1]} for ${w[2]}`;
+          wishTxt.style.opacity = 1;
+        }, 400);
+      }
+      next();
+      setInterval(next, 3500);
+    </script>
+  </body>
+</html>
