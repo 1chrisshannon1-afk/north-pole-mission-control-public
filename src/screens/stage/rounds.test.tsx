@@ -181,9 +181,12 @@ describe('a round that has closed', () => {
 
 describe('the keys', () => {
   const running: ShortcutContext = { phase: 'running', paused: false, disaster: null };
-  it('has no key that fixes a round or approves a plan: only the room fixes', () => {
+  it('has no key that fixes a round; A accepts the plan, which only the room’s taps carry out', () => {
     expect(shortcutFor({ key: 'f', shiftKey: false })).toBeNull();
-    expect(shortcutFor({ key: 'a', shiftKey: false })).toBeNull();
+    expect(shortcutFor({ key: 'a', shiftKey: false })?.body(running)).toEqual({
+      type: 'approvePlan',
+      payload: {},
+    });
     expect(shortcutFor({ key: 'h', shiftKey: false })?.body(running)).toEqual({
       type: 'askHeadElf',
       payload: {},

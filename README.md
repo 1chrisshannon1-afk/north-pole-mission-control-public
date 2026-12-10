@@ -11,7 +11,7 @@ Built for the XI Holiday Vibe Coding Competition, 10 December 2026.
 
 ## How a show goes
 
-1. **Join.** The stage shows a QR code. Every phone gets an elf name (no typing), three wishes and
+1. **Join.** The stage shows a QR code. Every phone gets an elf name (keep it or type your own), three wishes and
    one face-down chaos card.
 2. **Wishes.** A wish ("a drone for Denver") walks through the workshop's stations on the big screen,
    carried by the elf who sent it, and rides the sleigh on Christmas Eve.
@@ -20,8 +20,11 @@ Built for the XI Holiday Vibe Coding Competition, 10 December 2026.
 4. **Fix it together.** Every phone becomes one big **HELP FIX IT** button with a 20-second window.
    Fill the meter and the room fixes it, with the top helper named on the screen. Miss it and it stays
    broken.
-5. **The Head Elf** is an AI advisor (Gemini). It reads the workshop, names the biggest risk and
-   explains what it would do and why. It cannot fix anything: only the room can.
+5. **The Head Elf** is an AI planner (Gemini). During a disaster it reads the workshop and proposes a
+   plan, with a reason for each step. The presenter can accept it, but accepting does nothing by itself:
+   when the room's taps fill the meter, the plan is carried out on the workshop (parts reordered, teams
+   on overtime, a toy moved up) along with the disaster's own fix. A plan never undoes a disaster the
+   room missed, and if nobody taps, nothing happens.
 6. **Christmas Eve.** The sleigh leaves the North Pole, flies the room's wishes round the globe and
    comes home. The finale says whether Christmas was saved, why, and who helped and who caused chaos.
 
@@ -31,12 +34,12 @@ saves it. Tests over 30 seeds pin both (`src/pathways.test.ts`).
 ## How AI was used
 
 - **To build it.** Every line was written by AI agents (Claude Code). A coordinating session
-  turned the spec into GitHub issues (78 so far) and ran each one in its own headless session, often five
+  turned the spec into GitHub issues (78 in all) and ran each one in its own headless session, often five
   at once. Each session wrote the tests first, passed every gate (types, lint, module boundaries,
-  tests, build, secret scan, browser end-to-end tests) and opened its own pull request (81 merged). The
+  tests, build, secret scan, browser end-to-end tests) and opened its own pull request (85 merged). The
   coordinator then played the live game in a browser, found what was wrong and filed the next round.
   [BUILD_JOURNAL.md](BUILD_JOURNAL.md) records what the AI got wrong at each step and what changed.
-- **In the game.** The Head Elf's advice and the one-line explanation of each disaster come from
+- **In the game.** The Head Elf's plans and the one-line explanation of each disaster come from
   Gemini on Vertex AI. Every AI plan is checked against the game's own simulation. When the model is
   slow or down, a built-in playbook stands in, and the screen says so.
 

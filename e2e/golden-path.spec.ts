@@ -1,6 +1,6 @@
 // The demo, run by a machine (issue #32): the golden path of docs/product-spec.md on the Local room
 // adapter, a stage page and a phone page on the built site. Join by QR, a wish, a player's chaos card,
-// Readiness drops, the Head Elf's advice (it fixes nothing), the room's fix, a second disaster the presenter cannot fix, the launch, delivered, and the percentage the stage forecast at launch.
+// Readiness drops, the Head Elf's plan accepted and carried out by the room's taps, a second disaster the presenter cannot fix, the launch, delivered, and the percentage the stage forecast at launch.
 //
 // Time. The stage's clock is Playwright's: paused, and moved only by `advance`. The game is a
 // function of its seed and its clock, so the same steps give the same show every run (which disaster
@@ -81,6 +81,9 @@ const readinessOf = async (meter: Locator): Promise<number> =>
   Number(await meter.getAttribute('aria-valuenow'));
 
 test('the golden path, stage and phone, start to the finale', async ({ context }) => {
+  // Two room fixes of 20 taps each make this the longest run: about 25 s locally and near the minute on a CI
+  // runner, so it has two minutes rather than the config's one. Nothing it asserts waits longer.
+  test.setTimeout(120_000);
   const stage = await context.newPage();
   await stage.clock.install();
   // The stage's animation frames are off: they only draw the globe and the effects, which this run asserts
@@ -169,19 +172,22 @@ test('the golden path, stage and phone, start to the finale', async ({ context }
     await expect(phone.getByRole('alert').filter({ hasText: 'Chaos alert' })).toBeVisible();
   });
 
-  await test.step('the Head Elf advises, the room fixes: Readiness recovers', async () => {
+  await test.step('the presenter accepts the Head Elf plan, the room carries it out: Readiness recovers', async () => {
     await key(stage, 'h');
     const plan = stage.getByLabel('Plan card');
     await expect(plan).toBeVisible();
     await expect(plan).toHaveAttribute('data-status', 'plan');
-    // The plan is advice: nothing to approve, and the presenter's keys change nothing.
-    await expect(stage.getByRole('button', { name: /Only the room can fix this/ })).toBeDisabled();
+    await expect(stage.getByRole('button', { name: /Accept the plan/ })).toBeEnabled();
     await key(stage, 'a');
+    // Accepting changes nothing by itself: the round's panel says the room's taps carry the plan out.
+    await expect(alarm.locator('[data-plan="accepted"]')).toContainText(
+      'Your taps carry out the Head Elf’s plan',
+    );
     await advance(stage, 2000);
     expect(await readinessOf(meter)).toBeLessThanOrEqual(hit);
-    await key(stage, 'Escape');
-    // The round is still open and the clock is stopped: the room fixes it.
+    // The round is still open and the clock is stopped: the room fixes it, and the plan is carried out.
     await closeRound();
+    await expect(stage.locator('.np-moment')).toContainText('Carried out the Head Elf’s plan');
     await expect.poll(() => readinessOf(meter)).toBeGreaterThan(hit);
   });
 

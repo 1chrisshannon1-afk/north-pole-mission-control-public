@@ -339,6 +339,7 @@ function Running({
         joinUrl={link}
         dispatch={dispatch}
         queueDisaster={(disaster) => show.queueDisaster(disaster)}
+        adoptPlan={(actions) => show.adoptPlan(actions)}
         askHeadElf={() => askHeadElf(host.store.getState(), planner)}
         explainer={explainer}
         remote={feed}

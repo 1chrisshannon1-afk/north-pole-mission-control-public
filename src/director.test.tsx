@@ -170,7 +170,7 @@ describe('the golden path from the phone', () => {
     await tap('Play the disaster', 21_000);
     expect(stageText()).toContain('Blizzard');
 
-    await tap('Ask the Head Elf for advice', 1000);
+    await tap('Ask the Head Elf for a plan', 1000);
     expect(stagePage.querySelector('.np-head')).not.toBeNull();
 
     await tap('Mute');

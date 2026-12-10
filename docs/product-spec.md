@@ -92,7 +92,7 @@ The chosen mock-up is `docs/design/mockups/mission-control-C.html`; the live scr
 
 ### Remote (the presenter's phone)
 
-Start and pause, speed, play a disaster, ask the Head Elf for advice, jump to Christmas Eve, launch
+Start and pause, speed, play a disaster, ask the Head Elf for a plan, accept it, jump to Christmas Eve, launch
 the sleigh, show the do-nothing ending and rewind, mute, reset. Every control also has a keyboard
 shortcut on the stage laptop: Space starts, L launches, F opens the Head Elf. The presenter has no
 control that fixes a round: only the room does.
@@ -194,9 +194,11 @@ tells the room what happened. The alarm sound and the red flash are the existing
    cocoa break, order a repair, run overtime, change which toy comes first, from the presenter's
    form.
 4. **Ask the Head Elf.** Type or say "fix it". The Head Elf answers with a plan card: up to five
-   actions, each with a one-line reason; it holds no padding to a fixed count. The Head Elf is an
-   advisor: nothing on the card is applied, and its button says only the room can fix this. Its
-   forecast reads "if the room did all of it".
+   actions, each with a one-line reason; it holds no padding to a fixed count. During a disaster the
+   presenter can accept the plan (A, or the card's button). Accepting applies nothing: when the room's
+   taps fill the meter, the plan's steps are carried out, then the disaster's own fix. A step that
+   would undo a disaster the room missed is left out, so a missed round stays broken. Its forecast reads "if the room
+   did all of it".
 
 The Head Elf can only use the actions a person can use. Before a plan is shown, the simulation
 checks that it would actually recover. A plan that falls short, or arrives late, is replaced by a

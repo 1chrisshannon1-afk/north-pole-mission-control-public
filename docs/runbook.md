@@ -70,91 +70,101 @@ address (the older hash-style one in the Cloud Run console): it shows "Offline" 
 5. Three to five rounds, at least 20 seconds apart. Nothing else is needed from you between them.
 6. **E** jumps to Christmas Eve if time is short, then **L** launches. The sleigh leaves the North Pole,
    visits every city, names the room's wishes and flies home to the North Pole.
-7. **Finale.** Saved at 90% or more, cancelled below. Top Helper sits beside Top Chaos Agent.
+7. **Finale.** Saved at 88% or more, just saved from 83%, cancelled below. Top Helper sits beside Top Chaos Agent.
 
 The whole show runs from **Space** and **L**; **F**, **C** and **E** are the presenter's levers. A machine
 runs this same show in `e2e/show.spec.ts` (a stage and two phones, at 390x844 and 360x740).
 
 ## The five-minute script
 
-Five minutes, from the first word to the last word of the thank-you, with a margin of 20 seconds
-either side (4:40 to 5:20). The talk has five parts, and the demo runs on the clock of the talk, not
-the clock of the game: every cue below is a key or a button the presenter presses, so the show can
-never run past the talk. The spoken words are written to be said at about 140 words a minute.
+The talk runs five minutes, from the first word to the last thank-you, with 20 seconds of margin either
+side (4:40 to 5:20). Every cue below is a key the presenter presses, so the show can never run past the
+talk. The words are written to be said at about 140 a minute. The judges score six categories, and
+each part of the talk is where one of them is earned, so none is left to chance. Wear the sweater.
 
-| Part | Clock | Spoken words | What is on the stage |
-|---|---|---|---|
-| 1 The problem | 0:00 to 0:40 | 62 | The lobby: the code, the elves joining |
-| 2 The idea | 0:40 to 1:15 | 83 | The lobby, then Space |
-| 3 The demo | 1:15 to 3:25 | 126 | Mission Control: a disaster, a fix, a second disaster |
-| 4 The AI factor | 3:25 to 4:10 | 94 | Christmas Eve: the sleigh flies |
-| 5 The impact | 4:10 to 5:00 | 81 | The finale |
+| Part | Clock | Words | On the stage | The judges score |
+|---|---|---|---|---|
+| 1 The problem | 0:00 to 0:35 | 63 | The lobby: the code, the elves joining | Problem Solving & Innovation |
+| 2 The idea | 0:35 to 1:05 | 64 | The lobby, then Space | Creativity & Originality |
+| 3 The demo | 1:05 to 3:20 | 107 | A disaster, the AI's plan accepted, the room's taps carry it out, a second disaster | Functionality & Execution; User Experience & Design |
+| 4 The AI factor | 3:20 to 4:10 | 110 | Christmas Eve: the sleigh flies | Effective Use of AI & Vibe Coding |
+| 5 The impact | 4:10 to 5:00 | 80 | The finale and the code link | Presentation & Demonstration (all five parts count) |
 
-### 1. The problem (0:00 to 0:40)
+### 1. The problem (0:00 to 0:35)
 
-On the stage: the lobby, the code up, the elves' names filling in. Stand beside the screen and point
-at the code.
+On the stage: the lobby, the code up, the elves' names filling in. Stand beside the screen.
 
-> Santa's Workshop is behind. Toys are late, parts are running out, reindeer go missing, and the elves
-> are exhausted. Nobody can see how the pieces affect each other, so nobody knows whether Christmas will
-> happen until it is too late to fix. [Pause, point at the code.] Scan this code with your phone. In
-> about four minutes you are going to be the people who break it.
+> Santa's Workshop is in chaos. Toys are late, plastic runs out, Blitzen goes missing, and the elves are
+> exhausted. The real problem is that nobody can see how one failure pulls down everything else, so
+> nobody knows whether Christmas will happen until it is too late. [Point at the code.] Scan this code.
+> Tonight you are not the audience. You are the workshop.
 
-### 2. The idea (0:40 to 1:15)
+### 2. The idea (0:35 to 1:05)
 
-On the stage: still the lobby, with the count of elves. At about 1:10, put the remote in your hand.
+On the stage: still the lobby, with the count of elves. Put the remote in your hand.
 
-> This is North Pole Mission Control, and it is built around one number: Christmas Readiness. It is a
-> live forecast of how many wishes will be on the sleigh by Christmas Eve. Disasters push it down. People,
-> and an AI Head Elf that they direct, push it back up. You will make the wishes and you will cause the
-> disasters. On your phone, tap **Make a wish**: pick a toy, then a Colorado place, Pueblo, Denver,
-> Aspen, and send it. Three wishes each.
+> This is North Pole Mission Control. Everything rolls up into one number: Christmas Readiness, a live
+> forecast of how many wishes make the sleigh. Your phone does three things: make a wish, cause chaos,
+> and help fix it. Nothing about tonight's ending is scripted. If this room does nothing, Christmas will
+> not be saved. Tap Make a wish now: pick a toy and a Colorado town.
 
-### 3. The demo (1:15 to 3:25)
+### 3. The demo (1:05 to 3:20)
 
-The demo has six cues. The words in the third column are what to say; say nothing for the gaps.
+Six cues. The third column is what to say; say nothing in the gaps.
 
 | Clock | Do | Say |
 |---|---|---|
-| 1:15 | **Space** (or the remote's Start). The lobby gives way to Mission Control. | "It is the first of December and the workshop is healthy. Readiness is in the high nineties, and the grey tick is where it ends if nobody breaks anything: Christmas saved." |
-| 1:30 | Point at the wish ticker across the top as wishes arrive. | "Those are your wishes, arriving now. Open yours on your phone and you can follow it through the Paint Shop to the sleigh." |
-| 1:45 | Say it, then wait for a phone. If no card has landed by 1:55, press **C** (the same CHAOS as a button). | "Now the disasters. On your phone, tap **Cause chaos** and pick a face-down card. One card each. Go." |
-| 1:55 | The takeover covers the screen for about three seconds: the card's name, what happened, and whose card it was. Readiness drops and the story turns red. Give it three seconds of silence. | "[Name on screen] just broke the workshop. Look at the number." |
-| 2:05 | Press **H** (it asks at once; **F** opens the panel instead, then tap **Speak** and say "Head Elf, fix it"; or type it). A plan card comes back with three to five actions, each with a reason. Read one reason aloud. The plan is advice: its button says only the room can fix this, and nothing changes. | "The Head Elf is our AI advisor. It tells us what it would do and why. But only you can fix it: watch for the next disaster." |
-| 2:45 | Press **C** for a second disaster (or let a phone's card land). During the takeover say nothing. Then hands off: the room taps **HELP FIX IT** or it stays broken. | "I can't fix this one, and neither can the AI. It's all you. Tap!" |
+| 1:05 | **Space** (or the remote's Start). The lobby gives way to Mission Control. | "December the first. The workshop is healthy and Readiness is high." |
+| 1:15 | Point at the wishes arriving on the stage. | "Those are your wishes. Each one walks the factory floor with your name on it." |
+| 1:30 | Say it, then wait for a phone. If no card has landed by 1:45, press **C**. | "Now break it. Tap Cause chaos and pick a face-down card." |
+| 1:45 | The takeover names the disaster and whose card it was; Readiness drops and the stage turns red. Press **H** straight away. | "[Name on screen] just broke the workshop. Look at the number." |
+| 1:50 | The Head Elf's plan card comes back with steps and reasons. Read one reason aloud, then press **A** (Accept). The card closes and the round's panel says "Your taps carry out the Head Elf's plan". Nothing has changed yet. | "Our AI Head Elf read the whole workshop and wrote a plan. I've accepted it, but it can't touch the workshop. Your taps carry it out. Tap HELP FIX IT!" |
+| 2:05 | The meter fills: "FIXED by the room! Carried out the Head Elf's plan". Point at the Parts tile ("+… coming") and the gauge climbing. | "The parts are on their way. That's the plan, done by you." |
+| 2:40 | Press **C** for a second disaster (or let a phone's card land). Say the line, then hands off: the room fixes it or it stays broken. | "One more. I can't fix this one, and neither can the AI. It's all you. Tap!" |
 
-At **3:20** press **E** (Jump to Christmas Eve) whatever the date on the stage is. The game's own
-clock would take about five minutes and twenty seconds to reach the 24th at 1× (23 days at 14 seconds
-each; with five rounds a full show runs about seven minutes), so the jump is part of the script, not a rescue. At **3:25** press **L** (Launch the sleigh).
+At **3:15** press **E** (Jump to Christmas Eve) whatever the date on the stage is. At 1× the game's own
+clock would need about five more minutes to reach the 24th, so the jump is part of the script, not a
+rescue. At **3:20** press **L** (Launch the sleigh).
 
-### 4. The AI factor (3:25 to 4:10)
+### 4. The AI factor (3:20 to 4:10)
 
-On the stage: the globe, the sleigh flying west with the night, a delivered counter running up. The
-route has 29 stops at 1.5 seconds each, about 44 seconds; the finale comes at about 4:10.
+On the stage: the globe, the sleigh flying west with the night, the delivered counter running up. The
+route takes about 44 seconds; the finale comes at about 4:05.
 
-> There are two kinds of AI in this. The first is the Head Elf. A model proposes the plan, but it never
-> acts alone. Every plan is replayed on a copy of the game first, and it has to beat a plain playbook
-> planner. If it falls short, or arrives late, the card says Backup playbook and shows that plan. The
-> model proposes; the simulation verifies. The second AI is the one that wrote the code. It built this one
-> small issue at a time, and kept a journal of what it got wrong.
-
-For a stronger version, swap in one of the [journal highlights](#highlights-from-the-build-journal).
+> Two kinds of AI made this. The first is in the game: the Head Elf runs on Gemini. It writes the plan,
+> and every plan is checked on the simulation first; if it can't match the built-in playbook, the card
+> says Backup playbook. The AI plans; your taps carry it out. The second AI built
+> it. It started as a spec, split into 78 small issues. Parallel Claude coding sessions each built,
+> tested and merged one piece: 85 pull requests and about sixteen hundred automated tests in about a
+> week, for around 145 dollars. When a play-test felt wrong, I changed the rules and the AI rebuilt it.
 
 ### 5. The impact (4:10 to 5:00)
 
-On the stage: the finale. The outcome is large in the middle with the final Readiness, the Top
-Chaos Agent board and, if the deployment names one, a code and link to the source.
+On the stage: the finale. The outcome is large in the middle with the final Readiness, Top Helper and Top
+Chaos Agent, and the GET THE CODE link with its QR code. The ending is the room's, so read the line that
+matches the screen:
 
-> That is the finale: Christmas saved, and the final Readiness. And this is the Top Chaos Agent, the
-> person who broke the most. A round of applause. In five minutes, a room of strangers learned how one
-> failing part pulls down a whole system, and that acting early beats acting hard. It runs in this laptop's
-> browser, costs nothing when nobody is playing, and is open source. Scan the second code to read it, run
-> it and change it. Thank you.
+- **Christmas saved:** "Christmas is saved, and you did it. Not me, and not the AI."
+- **Just saved:** "Christmas only just made it. One more missed disaster and it wouldn't have."
+- **Christmas cancelled:** "Christmas is cancelled, and that wasn't scripted. The room didn't save it."
 
-**Time levers.** Running long at 3:20: skip the second disaster and press **E** at once. Running short at
+> Here is your Top Helper, and your Top Chaos Agent. A round of applause. What you just felt is how a
+> real operation works: one failure pulls down the whole system, and acting early beats acting hard. It
+> runs in a browser, your phone needs no app, it costs nothing when nobody is playing, and the code is
+> open. Scan the code on the screen. Thank you.
+
+**Time levers.** Running long at 3:15: skip the second disaster and press **E** at once. Running short at
 4:10: press **D** (Show the do-nothing ending) and say "this is what would have happened with nobody
-helping", then **R** to rewind to the real ending (add about 15 seconds). If the sleigh has landed but
-you have more to say, the finale holds; nothing on it times out.
+helping", then **R** to go back to the real ending (about 15 seconds). If the sleigh has landed and you
+have more to say, the finale holds; nothing on it times out.
+
+**If the judges ask.**
+- *Is the ending fixed?* No. Over 30 simulated games with nobody playing, Readiness ends between 55% and
+  77%, and saving Christmas takes 88%. Only the room's fixes get it there.
+- *What if only a few people join?* The Grinch plays a disaster when the room is quiet, and two phones are
+  enough to fix one. Nobody at all means Christmas is cancelled.
+- *What did you do, and what did the AI do?* I set the goal, the rules and the taste, and play-tested it.
+  The AI wrote the code, the tests and a journal of what it got wrong.
 
 ## When something breaks
 
@@ -168,7 +178,7 @@ that none of these stops the show.
 | **A phone wishes and nothing shows** | Wishes wait for the show to start; one sent before Space appears after it. Three a phone is the cap, and a refused wish is said on the phone. |
 | **A rude name** | Names are typed and a light built-in filter refuses the common ones. It is not a moderator. Say "that one is off the board" and carry on. |
 | **Everybody spams** | Three wishes and one chaos card a phone. Disasters queue and land one at a time, three seconds each. Narrate it: "the room is winning". |
-| **The Head Elf is slow or down** | The stage waits at most four seconds, then shows the built-in playbook plan, badged **Backup playbook**. Say so. Do not say the AI wrote it. Its plan is advice either way. |
+| **The Head Elf is slow or down** | The stage waits at most four seconds, then shows the built-in playbook plan, badged **Backup playbook**. Say so. Do not say the AI wrote it. Accept it all the same: the room's taps carry it out either way. |
 | **The remote shows nothing to press, or the buttons are greyed out** | The key is new each time `/stage` opens. Press **K** on the laptop, re-scan and press **K** again. A button that cannot apply in this phase is grey. Every button has a key on the laptop. |
 | **The stage tab is reloaded or crashes** | The game comes back from its last checkpoint, with the elves who had joined (the finale still counts them and their taps). The room and the key change: press **K** and re-scan; the phones must join again. |
 | **The projector is odd (4:3, low resolution)** | The layout scales; calm chips keep their icons and the host's buttons keep their icons. No sound system: nothing depends on sound. |
@@ -236,7 +246,7 @@ with it: press **K** again and re-scan. A remote link with no key, or with a key
 hold, shows nothing to press or is ignored by the stage, which checks the key on every command.
 
 The remote's buttons, in order: Start; Pause and Resume; speed 1×, 10× and 60×; Play the disaster
-(the one picked); Ask the Head Elf for advice; Jump to Christmas Eve; Launch the
+(the one picked); Ask the Head Elf for a plan; Accept the plan; Jump to Christmas Eve; Launch the
 sleigh; Show the do-nothing ending; Rewind; Mute and Unmute; Reset the show (it takes a second tap).
 
 Show the do-nothing ending and Rewind work once the sleigh has landed (the finale): the first plays
@@ -251,7 +261,12 @@ meter fills, the stage says FIXED by the room and names the top helper. If time 
 room was too slow: the presenter cannot fix it. A round nobody fixes stays
 red (DISASTER) to the end. The gauge, the headline and its badge share one colour: green ON TRACK
 (Readiness at the saving line or above, no round open), red DISASTER, amber AT RISK otherwise.
-**F** opens the Head Elf panel, an advisor. The presenter has no key that fixes anything: no by-hand form, no dragging teams.
+**H** asks the Head Elf for a plan for the open disaster, and **A** (or the card's Accept button) accepts it.
+Accepting changes nothing by itself: the round's panel then says the room's taps carry out the plan,
+and when the meter fills the plan's actions are carried out on the workshop (a reorder shows on the
+Parts tile as "+300 coming" until it arrives), then the disaster's own fix. If the room does not fill
+the meter, nothing of the plan happens. The presenter has no key that fixes anything: no by-hand form,
+no dragging teams. **F** opens the Head Elf panel.
 
 ## Keyboard shortcuts (the stage laptop)
 
@@ -268,8 +283,9 @@ checked against `src/screens/stage/shortcuts.ts` by a test.
 | 2              | Speed 10×                                                          |
 | 3              | Speed 60×                                                          |
 | C              | Play a disaster (CHAOS)                                            |
-| H              | Ask the Head Elf for advice                                        |
-| F              | Open the Head Elf panel (an advisor: it fixes nothing)             |
+| H              | Ask the Head Elf for a plan                                        |
+| A              | Accept the Head Elf’s plan: the room’s taps carry it out           |
+| F              | Open the Head Elf panel (it fixes nothing)                         |
 | E              | Jump to Christmas Eve                                              |
 | L              | Launch the sleigh                                                  |
 | D              | Show the do-nothing ending                                         |

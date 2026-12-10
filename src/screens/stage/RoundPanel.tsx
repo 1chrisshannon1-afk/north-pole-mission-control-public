@@ -17,7 +17,7 @@ export function useNow(active: boolean): number {
 }
 
 /** The open round: what broke and who played it, what it costs, the fix, the meter and the seconds left. */
-export function RoundPanel({ view }: { view: RoundView }) {
+export function RoundPanel({ view, plan }: { view: RoundView; plan?: string | undefined }) {
   return (
     <section
       className="np-round"
@@ -27,9 +27,15 @@ export function RoundPanel({ view }: { view: RoundView }) {
       <h2 className="np-round__title">🚨 {view.title}</h2>
       <p className="np-round__by">Played by {view.by}</p>
       {view.cost !== null ? <p className="np-round__cost">{view.cost}</p> : null}
-      <p className="np-round__fix">
-        Fix: <strong>{view.fix}</strong>
-      </p>
+      {plan === undefined ? (
+        <p className="np-round__fix">
+          Fix: <strong>{view.fix}</strong>
+        </p>
+      ) : (
+        <p className="np-round__fix" data-plan="accepted">
+          Your taps carry out the Head Elf’s plan: <strong>{plan}</strong>
+        </p>
+      )}
       <div
         className="np-round__meter"
         role="meter"

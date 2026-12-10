@@ -33,6 +33,20 @@ describe('the strip follows the headline’s three-state rule', () => {
     });
   });
 
+  it('says what a reorder is bringing for the part that is short, until it arrives', () => {
+    const coming: GameState = {
+      ...bottleneck.state,
+      pendingReorders: [
+        { part: 'electronics', quantity: 200, arrivesAtMinute: bottleneck.state.minute + 60 },
+        { part: 'electronics', quantity: 100, arrivesAtMinute: bottleneck.state.minute + 90 },
+        { part: 'wood', quantity: 50, arrivesAtMinute: bottleneck.state.minute + 60 },
+      ],
+    };
+    expect(
+      toneOf(stripChips(coming, bottleneck.shortfalls, bottleneck.readiness), 'parts'),
+    ).toMatchObject({ status: 'Electronics LOW · +300 coming', tone: 'warn' });
+  });
+
   it('shows a station the disaster shut in red', () => {
     const chips = stripChips(disaster.state, disaster.shortfalls, disaster.readiness);
     expect(toneOf(chips, 'woodshop')).toMatchObject({ status: 'SHUT DOWN', tone: 'bad' });

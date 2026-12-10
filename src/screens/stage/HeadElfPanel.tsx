@@ -34,6 +34,8 @@ export function HeadElfPanel({
   state,
   readiness,
   canAsk,
+  acceptance = 'unavailable',
+  onAccept,
   onClose,
 }: {
   elf: HeadElf;
@@ -42,6 +44,9 @@ export function HeadElfPanel({
   readiness: number | null;
   /** The plan comes only while the show is running. */
   canAsk: boolean;
+  /** Whether the plan can be accepted now, so the room's taps carry it out. */
+  acceptance?: PlanAcceptance;
+  onAccept?: () => void;
   onClose: () => void;
 }) {
   const box = useRef<HTMLInputElement>(null);
@@ -185,7 +190,15 @@ export function HeadElfPanel({
         </p>
       ) : null}
 
-      {view.status === 'plan' ? <PlanCard elf={elf} state={state} readiness={readiness} /> : null}
+      {view.status === 'plan' ? (
+        <PlanCard
+          elf={elf}
+          state={state}
+          readiness={readiness}
+          acceptance={acceptance}
+          onAccept={onAccept}
+        />
+      ) : null}
     </section>
   );
 }
@@ -193,14 +206,34 @@ export function HeadElfPanel({
 /** What the card's one button says: the plan is advice, and only the room can act on it. */
 export const ROOM_ONLY_LABEL = 'Only the room can fix this: watch for the next disaster';
 
+/**
+ * Whether the plan can be accepted: there is no way to (`unavailable`), not now because no disaster it
+ * was asked about is taking taps (`noRound`), now (`ready`), accepted and waiting on the room's taps
+ * (`accepted`), or carried out by them (`done`).
+ */
+export type PlanAcceptance = 'unavailable' | 'noRound' | 'ready' | 'accepted' | 'done';
+
+/** The card's main button, by whether the plan can be accepted. */
+export const ACCEPT_LABELS: Record<PlanAcceptance, string> = {
+  unavailable: ROOM_ONLY_LABEL,
+  noRound: 'Ask during a disaster to accept a plan: the room’s taps carry it out',
+  ready: 'Accept the plan (A): the room’s taps carry it out',
+  accepted: '✓ Accepted: tap HELP FIX IT to carry it out',
+  done: '✓ Carried out by the room',
+};
+
 function PlanCard({
   elf,
   state,
   readiness,
+  acceptance,
+  onAccept,
 }: {
   elf: HeadElf;
   state: GameState;
   readiness: number | null;
+  acceptance: PlanAcceptance;
+  onAccept: (() => void) | undefined;
 }) {
   const { view } = elf;
   if (view.status !== 'plan') return null;
@@ -239,9 +272,13 @@ function PlanCard({
       ) : null}
       <ol className="np-head__steps">
         {plan.steps.map((step, i) => (
-          <li key={i} className="np-head__step" data-step="waiting">
+          <li
+            key={i}
+            className="np-head__step"
+            data-step={acceptance === 'done' ? 'done' : 'waiting'}
+          >
             <span className="np-head__mark" aria-hidden="true">
-              {actionIcon(step.action)}
+              {acceptance === 'done' ? '✅' : actionIcon(step.action)}
             </span>
             <span className="np-head__what">
               <strong>{describeAction(state, step.action)}</strong>
@@ -261,8 +298,12 @@ function PlanCard({
           </span>
         </p>
         <footer className="np-head__actions">
-          <Button variant="primary" disabled>
-            {ROOM_ONLY_LABEL}
+          <Button
+            variant="primary"
+            disabled={acceptance !== 'ready' || onAccept === undefined}
+            onClick={() => onAccept?.()}
+          >
+            {ACCEPT_LABELS[acceptance]}
           </Button>
           <Button variant="quiet" onClick={elf.dismiss}>
             {DECLINE_LABEL}

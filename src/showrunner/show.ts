@@ -8,6 +8,7 @@ import {
   type PlayerRecord,
   type OpenRound,
   type PublicSnapshot,
+  type RecoveryAction,
   type RoundOutcome,
   CHAOS_TAKEOVER_MS,
 } from '../contracts';
@@ -65,6 +66,14 @@ export interface Show {
   handle(command: unknown): Handled;
   /** Plays a disaster from the stage, or the remote: it waits its turn. False when the queue is full. */
   queueDisaster(disaster: DisasterId): boolean;
+  /**
+   * The presenter accepts the Head Elf's plan for the open round: when the room's taps fill the meter,
+   * the plan's actions are carried out, then the disaster's own fix. Returns the steps the taps will
+   * carry out (a step that would undo another disaster is left out, so a missed round stays broken), or
+   * null when no round is taking taps or no step is left. Accepting changes nothing by itself: a round
+   * the room does not fix carries out nothing.
+   */
+  adoptPlan(actions: readonly RecoveryAction[]): readonly RecoveryAction[] | null;
   /** The public snapshot, built from the game now. During the flight it shows only the cities reached. */
   snapshot(): PublicSnapshot;
   /**
@@ -147,6 +156,8 @@ export function createShow(options: {
   const flying = (): boolean => flight !== null && reached < flight.route.length;
 
   const tuning = (name: string): number => tuningValue(store.getState().content, name);
+  /** The Head Elf's plan the presenter accepted for the open round, carried out when the room fixes it. */
+  let adopted: { roundId: string; actions: readonly RecoveryAction[] } | null = null;
 
   const ignore = (reason: IgnoredReason): Handled => {
     counts[reason] += 1;
@@ -276,10 +287,36 @@ export function createShow(options: {
     mirrorQueue();
   };
 
-  /** Applies the open round's disaster's fix through the normal action pipeline. */
-  const applyFix = (round: Pick<OpenRound, 'disaster'>): void => {
+  /**
+   * Applies the open round's fix through the normal action pipeline: the accepted Head Elf plan's actions
+   * first, if there is one for this round, then the disaster's own fix. An action the engine refuses
+   * (the plan already did it, say) is skipped.
+   */
+  const applyFix = (round: Pick<OpenRound, 'id' | 'disaster'>): void => {
     const card = store.getState().content.disasters.find((d) => d.id === round.disaster);
-    for (const action of card?.fix.actions ?? []) store.dispatch(action);
+    const plan = adopted?.roundId === round.id ? adopted.actions : [];
+    for (const action of [...plan, ...(card?.fix.actions ?? [])]) store.dispatch(action);
+  };
+
+  /**
+   * The steps of a plan the room's taps may carry out in this round. A plan speeds the workshop up, but
+   * it never undoes a disaster the room missed: that round stays broken. So a step that is the fix of a
+   * missed round's disaster, and not this round's own, is left out.
+   */
+  const usableSteps = (
+    disaster: DisasterId,
+    actions: readonly RecoveryAction[],
+  ): RecoveryAction[] => {
+    const { content, roundHistory } = store.getState();
+    const fixOf = (id: DisasterId) => content.disasters.find((d) => d.id === id)?.fix.actions ?? [];
+    const same = (a: RecoveryAction, b: RecoveryAction): boolean =>
+      JSON.stringify(a) === JSON.stringify(b);
+    const own = fixOf(disaster);
+    const missedFixes = roundHistory
+      .filter((round) => round.outcome === 'missed')
+      .flatMap((round) => fixOf(round.disaster))
+      .filter((action) => !own.some((mine) => same(mine, action)));
+    return actions.filter((action) => !missedFixes.some((fix) => same(fix, action)));
   };
 
   const closeRound = (
@@ -287,6 +324,7 @@ export function createShow(options: {
     outcome: RoundOutcome,
     helperTaps = store.getState().helperTaps,
   ): void => {
+    adopted = null;
     const closed: ClosedRound = {
       id: round.id,
       disaster: round.disaster,
@@ -530,6 +568,14 @@ export function createShow(options: {
     },
     queueDisaster(disaster) {
       return store.getState().phase === 'running' && enqueue(disaster, null);
+    },
+    adoptPlan(actions) {
+      const { round } = store.getState();
+      if (round === null || round.phase !== 'helping') return null;
+      const steps = usableSteps(round.disaster, actions);
+      if (steps.length === 0) return null;
+      adopted = { roundId: round.id, actions: steps };
+      return steps;
     },
     snapshot: snapshotNow,
     ending() {

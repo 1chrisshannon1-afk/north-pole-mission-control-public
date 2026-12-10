@@ -74,8 +74,10 @@ test('F with no round open opens the Head Elf, and its plan is advice that leave
     await skip(stage, 1000);
     await expect(panel.getByLabel('Plan card')).toBeVisible();
     await expect(panel.getByText(/could not answer/)).toHaveCount(0);
-    // The one button says the room has to do it, and it cannot be pressed; there is no Approve.
-    await expect(panel.getByRole('button', { name: /Only the room can fix this/ })).toBeDisabled();
+    // With no disaster open there is nothing to accept the plan for: the button says so and is off.
+    await expect(
+      panel.getByRole('button', { name: /Ask during a disaster to accept a plan/ }),
+    ).toBeDisabled();
     await expect(panel.getByRole('button', { name: /Approve/ })).toHaveCount(0);
     await skip(stage, 8_000);
     await expect(tag).toHaveText(/DISASTER/);

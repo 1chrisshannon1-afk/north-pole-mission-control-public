@@ -89,8 +89,15 @@ export const SHORTCUTS: readonly Shortcut[] = [
     keys: 'H',
     key: 'h',
     shift: false,
-    does: 'Ask the Head Elf for advice',
+    does: 'Ask the Head Elf for a plan',
     body: running({ type: 'askHeadElf', payload: {} }),
+  },
+  {
+    keys: 'A',
+    key: 'a',
+    shift: false,
+    does: 'Accept the Head Elf’s plan: the room’s taps carry it out',
+    body: running({ type: 'approvePlan', payload: {} }),
   },
   {
     keys: 'E',
@@ -137,7 +144,7 @@ export const STAGE_KEYS = [
   {
     keys: 'F',
     key: 'f',
-    does: 'Open the Head Elf panel (an advisor: it fixes nothing)',
+    does: 'Open the Head Elf panel (it fixes nothing)',
   },
   {
     keys: 'M',

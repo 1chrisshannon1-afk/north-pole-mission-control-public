@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { Command, DisasterCard, GameEvent, GameState } from '../contracts';
+import type { Command, DisasterCard, GameEvent, GameState, RecoveryAction } from '../contracts';
 import { CHAOS_TAKEOVER_MS, ClosedRound, OpenRound } from '../contracts';
 import { createGame, forecast } from '../sim-core';
 import { createHostLoop } from './loop';
@@ -29,10 +29,15 @@ const content = {
 
 /** A show in the lobby, or already running, on a fake clock; the host loop is on the same clock. */
 function setup(
-  options: { running?: boolean; players?: number; tuning?: Record<string, number> } = {},
+  options: {
+    running?: boolean;
+    players?: number;
+    tuning?: Record<string, number>;
+    cards?: DisasterCard[];
+  } = {},
 ) {
-  const { running = true, players = 0, tuning = {} } = options;
-  const tuned = { ...content, tuning: { ...content.tuning, ...tuning } };
+  const { running = true, players = 0, tuning = {}, cards = content.disasters } = options;
+  const tuned = { ...content, disasters: cards, tuning: { ...content.tuning, ...tuning } };
   const start: GameState = running
     ? { ...runningGame(), content: tuned }
     : { ...createGame(tuned, 1), content: tuned };
@@ -379,6 +384,106 @@ describe('disaster rounds', () => {
       [a, 12],
       [b, 12],
     ]);
+  });
+
+  it('carries out an accepted Head Elf plan when the room fills the meter, then the disaster fix', () => {
+    const { clock, store, show, uids } = setup({ players: 1 });
+    const [a] = uids as [string];
+    // No round open: there is nothing to accept the plan for.
+    expect(show.adoptPlan([{ type: 'reorder', part: 'paint', quantity: 300 }])).toBeNull();
+    show.queueDisaster('elfFlu');
+    clock.advance(CALM);
+    const { id } = store.getState().round as { id: string };
+    expect(show.adoptPlan([])).toBeNull();
+    expect(
+      show.adoptPlan([
+        { type: 'reorder', part: 'paint', quantity: 300 },
+        { type: 'cocoaBreak', teamId: 'holly' },
+      ]),
+    ).toEqual([
+      { type: 'reorder', part: 'paint', quantity: 300 },
+      { type: 'cocoaBreak', teamId: 'holly' },
+    ]);
+    // Accepting carries out nothing: only the room's taps do.
+    expect(store.getState().pendingReorders).toEqual([]);
+    show.handle(helpFix(a, id, 20));
+    const { pendingReorders, roundHistory } = store.getState();
+    expect(roundHistory.at(-1)).toMatchObject({ id, outcome: 'fixedByRoom' });
+    // The plan's reorder, then the disaster's own fix (the test cards reorder wood).
+    expect(pendingReorders.map((r) => [r.part, r.quantity])).toEqual([
+      ['paint', 300],
+      ['wood', 5],
+    ]);
+  });
+
+  it('leaves out a plan step that would undo a missed disaster: that round stays broken', () => {
+    const cards = content.disasters.map((card): DisasterCard =>
+      card.id === 'blizzard'
+        ? {
+            ...card,
+            fix: {
+              label: 'Dig out',
+              actions: [{ type: 'repair' as const, station: 'woodshop' as const }],
+            },
+          }
+        : card,
+    );
+    const { clock, store, show, uids } = setup({ players: 1, cards });
+    const [a] = uids as [string];
+    const repair: RecoveryAction = { type: 'repair', station: 'woodshop' };
+    const reorder: RecoveryAction = { type: 'reorder', part: 'paint', quantity: 300 };
+    const plan = [repair, reorder];
+    // The blizzard round: before it is missed, another card's fix is just a step like any other.
+    show.queueDisaster('blizzard');
+    clock.advance(CALM);
+    show.queueDisaster('elfFlu');
+    expect(show.adoptPlan(plan)).toEqual(plan);
+    clock.advance(30 * SECOND);
+    expect(store.getState().roundHistory.at(-1)).toMatchObject({ outcome: 'missed' });
+    // The next round: the blizzard was missed, so digging out the Woodshop is left out.
+    clock.advance(CALM);
+    const { id } = store.getState().round as { id: string };
+    const logged = store.getState().log.length;
+    expect(show.adoptPlan(plan)).toEqual([reorder]);
+    expect(show.adoptPlan([repair])).toBeNull();
+    show.adoptPlan(plan);
+    show.handle(helpFix(a, id, 20));
+    const done = store
+      .getState()
+      .log.slice(logged)
+      .map((entry) => JSON.stringify(entry));
+    expect(done.some((entry) => entry.includes('"repair"'))).toBe(false);
+    expect(store.getState().pendingReorders.map((r) => r.part)).toEqual(['paint', 'wood']);
+  });
+
+  it('carries out nothing of an accepted plan when the room does not fix the round', () => {
+    const { clock, store, show } = setup({ players: 1 });
+    show.queueDisaster('elfFlu');
+    clock.advance(CALM);
+    expect(show.adoptPlan([{ type: 'reorder', part: 'paint', quantity: 300 }])).not.toBeNull();
+    clock.advance(30 * SECOND);
+    expect(store.getState().roundHistory.at(-1)?.outcome).toBe('missed');
+    expect(store.getState().pendingReorders).toEqual([]);
+  });
+
+  it('forgets an accepted plan once its round closes: the next round carries out only its own fix', () => {
+    const { clock, store, show, uids } = setup({ players: 1 });
+    const [a] = uids as [string];
+    show.queueDisaster('elfFlu');
+    clock.advance(CALM);
+    show.adoptPlan([{ type: 'reorder', part: 'paint', quantity: 300 }]);
+    show.handle(helpFix(a, (store.getState().round as { id: string }).id, 20));
+    show.queueDisaster('blizzard');
+    clock.advance(CALM);
+    const second = store.getState().round as { id: string };
+    const before = store.getState().pendingReorders.length;
+    show.handle(helpFix(a, second.id, 20));
+    expect(
+      store
+        .getState()
+        .pendingReorders.slice(before)
+        .map((r) => r.part),
+    ).toEqual(['wood']);
   });
 
   it('goes tooSlow at the deadline, and the presenter cannot fix it in either phase', () => {

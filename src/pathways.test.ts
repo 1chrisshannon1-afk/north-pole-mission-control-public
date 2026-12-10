@@ -1,11 +1,13 @@
 // Only the audience decides Christmas. The whole show on the real content, one pathway at a time:
-// nobody plays, the room fixes every round, the room fixes some, the presenter alone. A fake clock
+// nobody plays, the room fixes every round, the room fixes some (with and without the Head Elf's plan
+// accepted), the presenter alone. A fake clock
 // stands in for the seconds; the presenter only launches (and, in the last pathway, presses what is left).
 import { describe, expect, it } from 'vitest';
 import type { Clock, KeyValueStore } from './showrunner';
 import type { Command, PlayerRecord } from './contracts';
 import { content } from './content';
 import { createShow, startHost } from './showrunner';
+import { planPlaybook } from './sim-core';
 
 const KEY = 'remote-key';
 const SEEDS = Array.from({ length: 30 }, (_, i) => i + 1);
@@ -70,6 +72,8 @@ interface Pathway {
   room: readonly number[];
   /** The presenter presses everything that is left (F, H, A) on every round. */
   presenterPresses?: boolean;
+  /** The presenter accepts the Head Elf's plan (the playbook's, as offline) on every round. */
+  plans?: boolean;
 }
 
 /** Plays one show from the first day to the ending, and says how it ended. */
@@ -87,6 +91,7 @@ function play(seed: number, way: Pathway): Played {
   const remote = (type: Extract<Command, { key: string }>['type']): void => {
     show.handle({ id: type, uid: 'stage', ts: 0, key: KEY, type, payload: {} });
   };
+  let planned: string | null = null;
   for (let second = 0; second < 3000 && host.store.getState().phase !== 'christmasEve'; second++) {
     clock.advance(1000);
     const { round } = host.store.getState();
@@ -95,6 +100,15 @@ function play(seed: number, way: Pathway): Played {
       remote('fixRound');
       remote('askHeadElf');
       remote('approvePlan');
+    }
+    if (way.plans === true && round.phase === 'helping' && planned !== round.id) {
+      planned = round.id;
+      // With nothing left to win back the playbook has no plan (the stage says the Head Elf could not answer).
+      try {
+        show.adoptPlan(planPlaybook(host.store.getState()).steps.map((step) => step.action));
+      } catch {
+        // No plan to accept: the room's taps carry out the disaster's own fix.
+      }
     }
     if (round.phase === 'helping' && way.room.includes(host.store.getState().roundHistory.length)) {
       show.handle({
@@ -138,6 +152,23 @@ describe('only the audience decides Christmas', () => {
   it('a room that fixes 1 of 5 is never saved outright', LONG, () => {
     for (const room of [[0], [2], [4]]) {
       for (const p of runs({ room })) expect(p.outcome).not.toBe('saved');
+    }
+  });
+
+  it('accepting the Head Elf plan every round changes nothing when nobody taps', LONG, () => {
+    for (const p of runs({ room: [], plans: true })) {
+      expect(p.outcome).toBe('cancelled');
+      expect(p.readiness).toBeLessThanOrEqual(CANCELLED_LINE - 5);
+    }
+  });
+
+  it('a room that fixes every round with the plan accepted always saves Christmas', LONG, () => {
+    for (const p of runs({ room: everyRound, plans: true })) expect(p.outcome).toBe('saved');
+  });
+
+  it('a room that fixes 1 of 5 with the plan accepted is never saved outright', LONG, () => {
+    for (const room of [[0], [2], [4]]) {
+      for (const p of runs({ room, plans: true })) expect(p.outcome).not.toBe('saved');
     }
   });
 

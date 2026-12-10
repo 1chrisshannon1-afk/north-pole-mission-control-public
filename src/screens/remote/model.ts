@@ -76,8 +76,15 @@ export const GROUPS: readonly Group[] = [
     controls: [
       {
         id: 'ask',
-        label: 'Ask the Head Elf for advice',
+        label: 'Ask the Head Elf for a plan',
         body: { type: 'askHeadElf', payload: {} },
+        phases: RUNNING,
+        variant: 'secondary',
+      },
+      {
+        id: 'approve',
+        label: 'Accept the plan',
+        body: { type: 'approvePlan', payload: {} },
         phases: RUNNING,
         variant: 'secondary',
       },

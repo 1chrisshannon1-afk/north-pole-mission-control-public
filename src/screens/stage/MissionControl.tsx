@@ -5,6 +5,7 @@ import {
   type DisasterId,
   type HeadElfAnswer,
   type HelperTaps,
+  type RecoveryAction,
   type StationId,
 } from '../../contracts';
 import { drawDisaster } from '../../showrunner';
@@ -26,7 +27,8 @@ import { moveTeam, refusalText, type Control, type Dispatch } from './recovery';
 import { RecoveryPanel } from './RecoveryPanel';
 import { recoveryCss } from './recoveryCss';
 import type { Explainer } from '../../head-elf';
-import { HeadElfPanel } from './HeadElfPanel';
+import { HeadElfPanel, type PlanAcceptance } from './HeadElfPanel';
+import { describeAction } from './headElfModel';
 import { headElfCss } from './headElfCss';
 import { ExplanationLine } from './ExplanationLine';
 import { useHeadElf } from './useHeadElf';
@@ -76,6 +78,7 @@ export function MissionControl({
   notices = [],
   nameOf = (id) => id,
   presenterCanFix = false,
+  adoptPlan,
 }: {
   scene: MissionControlScene;
   joinUrl: string;
@@ -95,11 +98,35 @@ export function MissionControl({
   nameOf?: (id: string) => string;
   /** Lets the presenter move teams and fix by hand (Shift+F). Off on the stage: only the room decides Christmas. */
   presenterCanFix?: boolean;
+  /**
+   * Accepts the Head Elf's plan for the open round: the room's taps then carry it out. Returns the steps
+   * they will carry out (none that undo a missed disaster), or null when there is nothing to carry out
+   * now. Without it the plan is advice only.
+   */
+  adoptPlan?: (actions: readonly RecoveryAction[]) => readonly RecoveryAction[] | null;
 }) {
   const { state, readiness, ghost, shortfalls, outcome = null } = scene;
   const [recovering, setRecovering] = useState(false);
   const [asking, setAsking] = useState(false);
   const elf = useHeadElf({ state, readiness, shortfalls, askHeadElf });
+  // The round the Head Elf was asked in (a plan is for the disaster it was asked about), and the plan the
+  // presenter accepted for a round, which the room's taps carry out.
+  const [askedFor, setAskedFor] = useState<string | null>(null);
+  const [accepted, setAccepted] = useState<{
+    roundId: string;
+    actions: readonly RecoveryAction[];
+    done: boolean;
+  } | null>(null);
+  // A new question starts: note the round it is about, and drop the plan accepted before it.
+  const thinking = elf.view.status === 'thinking';
+  const [wasThinking, setWasThinking] = useState(thinking);
+  if (thinking !== wasThinking) {
+    setWasThinking(thinking);
+    if (thinking) {
+      setAskedFor(state.round?.id ?? null);
+      setAccepted(null);
+    }
+  }
   const explanation = useRoundExplanation(state, readiness, explainer);
   const elfOpener = useRef<HTMLSpanElement>(null);
   const elfWasOpen = useRef(false);
@@ -126,10 +153,22 @@ export function MissionControl({
       lastKey.current = key;
       if (closed !== undefined) {
         const top = topHelperOf(tapsAtOpen.current, state.helperTaps);
-        setMoment(momentOf({ round: closed, state, helper: top === null ? null : nameOf(top.id) }));
+        const helper = top === null ? null : nameOf(top.id);
+        const base = momentOf({ round: closed, state, helper });
+        const carried =
+          closed.outcome === 'fixedByRoom' && accepted !== null && accepted.roundId === closed.id;
+        setMoment(
+          carried
+            ? {
+                ...base,
+                detail: `Carried out the Head Elf’s plan: ${planLine(state, accepted.actions)}${helper === null ? '' : `. Top helper: ${helper}`}`,
+              }
+            : base,
+        );
+        if (carried) setAccepted({ ...accepted, done: true });
       }
     }
-  }, [state, nameOf]);
+  }, [state, nameOf, accepted]);
   useEffect(() => {
     if (moment === null) return undefined;
     const timer = setTimeout(() => {
@@ -144,7 +183,7 @@ export function MissionControl({
     setRecovering(false);
     setAsking((open) => !open);
   };
-  // F opens the Head Elf panel (an advisor: it fixes nothing); Shift+F opens the by-hand form only where it is allowed.
+  // F opens the Head Elf panel (it fixes nothing); Shift+F opens the by-hand form only where it is allowed.
   const phaseNow = useRef(state.phase);
   const fixByHand = useRef(false);
   useEffect(() => {
@@ -187,8 +226,48 @@ export function MissionControl({
 
   // The remote's Head Elf commands do what the buttons do, and say so when they cannot.
   const latest = useRef({ elf, state, canAsk: askHeadElf !== undefined });
+  /** The presenter accepts the Head Elf's plan: the room's taps will carry it out. */
+  const accept = (): void => {
+    if (adoptPlan === undefined) return;
+    const { view } = elf;
+    if (view.status !== 'plan') {
+      setNote({ tone: 'bad', text: 'Nothing to accept: ask the Head Elf (H) first.' });
+      return;
+    }
+    const round = state.round;
+    if (round?.phase !== 'helping' || askedFor !== round.id) {
+      setNote({
+        tone: 'bad',
+        text: 'Accept a plan during a disaster: ask the Head Elf (H) once it lands.',
+      });
+      return;
+    }
+    const actions = adoptPlan(view.answer.plan.steps.map((step) => step.action));
+    if (actions === null) {
+      setNote({
+        tone: 'bad',
+        text: 'Nothing in this plan can be carried out now: a missed disaster stays broken.',
+      });
+      return;
+    }
+    setAccepted({ roundId: round.id, actions, done: false });
+    setAsking(false);
+    setNote({ tone: 'good', text: 'Plan accepted: tap HELP FIX IT to carry it out!' });
+  };
+  const acceptance: PlanAcceptance =
+    adoptPlan === undefined
+      ? 'unavailable'
+      : accepted?.done === true
+        ? 'done'
+        : accepted !== null && state.round?.id === accepted.roundId
+          ? 'accepted'
+          : state.round?.phase === 'helping' && askedFor === state.round.id
+            ? 'ready'
+            : 'noRound';
+  const acceptRef = useRef(accept);
   useEffect(() => {
     latest.current = { elf, state, canAsk: askHeadElf !== undefined };
+    acceptRef.current = accept;
   });
   useEffect(() => {
     if (remote === undefined) return;
@@ -203,7 +282,7 @@ export function MissionControl({
         setAsking(true);
         current.ask();
       } else if (command.type === 'approvePlan') {
-        setNote({ tone: 'bad', text: 'Only the room can fix this: watch for the next disaster.' });
+        acceptRef.current();
       }
     });
   }, [remote]);
@@ -397,7 +476,16 @@ export function MissionControl({
       </div>
 
       <div className="np-mc__main">
-        {view !== null ? <RoundPanel view={view} /> : null}
+        {view !== null ? (
+          <RoundPanel
+            view={view}
+            plan={
+              accepted !== null && accepted.roundId === state.round?.id
+                ? planLine(state, accepted.actions)
+                : undefined
+            }
+          />
+        ) : null}
         <section
           className="np-mc__story"
           data-tone={story.tone}
@@ -514,6 +602,8 @@ export function MissionControl({
           state={state}
           readiness={readiness}
           canAsk={state.phase === 'running'}
+          acceptance={acceptance}
+          onAccept={accept}
           onClose={() => {
             setAsking(false);
           }}
@@ -547,4 +637,9 @@ function NoticeText({ text }: { text: string }) {
       {rest === '' ? null : <span className="np-mc__sr">{rest}</span>}
     </>
   );
+}
+
+/** The accepted plan's actions in a line, as the plan card names them. */
+function planLine(state: Parameters<typeof describeAction>[0], actions: readonly RecoveryAction[]) {
+  return actions.map((action) => describeAction(state, action)).join(' · ');
 }

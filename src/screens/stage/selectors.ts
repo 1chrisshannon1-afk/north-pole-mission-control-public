@@ -344,6 +344,14 @@ function worstPart(stock: readonly StockRow[]): StockRow | null {
   );
 }
 
+/** The stock a reorder is bringing for a part, as the strip says it: ' · +300 coming', or nothing. */
+function onTheWay(state: GameState, part: PartId): string {
+  const coming = state.pendingReorders
+    .filter((r) => r.part === part)
+    .reduce((n, r) => n + r.quantity, 0);
+  return coming > 0 ? ` · +${String(coming)} coming` : '';
+}
+
 /** A part reads bad when it is gone or the forecast says it keeps wishes off the sleigh. */
 const partTone = (s: StockRow): Tone => (s.stock <= 0 || s.blocks > 0 ? 'bad' : 'warn');
 
@@ -382,7 +390,7 @@ function chipsOf(state: GameState, shortfalls: readonly Shortfall[]): Chip[] {
       : {
           id: 'parts',
           name: 'Parts',
-          status: `${PART_NAMES[part.part]} ${part.stock <= 0 ? 'OUT' : 'LOW'}`,
+          status: `${PART_NAMES[part.part]} ${part.stock <= 0 ? 'OUT' : 'LOW'}${onTheWay(state, part.part)}`,
           tone: partChipTone(part),
         },
     firstMissing === undefined
