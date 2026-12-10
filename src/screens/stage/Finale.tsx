@@ -1,3 +1,4 @@
+import { REPLAY_PLAYLIST_URL } from '../../content';
 import type { Ending } from '../../showrunner';
 import { QrCode } from '../../ui-kit';
 import { finaleCss } from './finaleCss';
@@ -112,6 +113,12 @@ export function Finale({
             </a>
           </p>
         )}
+        <p className="np-finale__audit">
+          <a href={REPLAY_PLAYLIST_URL} target="_blank" rel="noreferrer">
+            ▶ The AI-narrated replay of this show, posted in a few minutes:{' '}
+            {REPLAY_PLAYLIST_URL.replace('https://www.', '')}
+          </a>
+        </p>
       </footer>
     </div>
   );

@@ -104,6 +104,7 @@ describe('the audit', () => {
     expect(page).toContain('The conveyor jammed; unjam it and the gifts roll again.');
     expect(page).toContain('Shown, badged AI');
     expect(page).toContain(`Game seed ${String(state.seed)}`);
+    expect(page).toContain('youtube.com/playlist?list=');
     // Text from the game or the AI is escaped: the page cannot be broken by what it quotes.
     expect(page).not.toContain('<script');
   });

@@ -1,4 +1,5 @@
 // @vitest-environment happy-dom
+import { REPLAY_PLAYLIST_URL } from '../../content';
 import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -120,6 +121,12 @@ describe('the finale screen', () => {
     ]);
     expect(page.querySelector('.np-finale__code svg')).not.toBeNull();
     expect(page.querySelector('.np-finale__link')?.textContent).toBe(LINK);
+  });
+
+  it('links to the replay playlist, where the AI-narrated video of the show is posted', () => {
+    draw({ ending: ending(), sourceUrl: LINK });
+    const replay = [...page.querySelectorAll('a')].find((a) => a.textContent.includes('replay'));
+    expect(replay?.getAttribute('href')).toBe(REPLAY_PLAYLIST_URL);
   });
 
   it('lists the top few Top Chaos Agents at big-screen size and says how many more there were', () => {

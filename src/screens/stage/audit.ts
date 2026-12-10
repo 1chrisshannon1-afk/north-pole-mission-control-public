@@ -9,6 +9,7 @@ import {
   type RecoveryAction,
 } from '../../contracts';
 import { askHeadElf, checkLine, planGain, type Explainer, type Planner } from '../../head-elf';
+import { REPLAY_PLAYLIST_URL } from '../../content';
 import type { Ending } from '../../showrunner';
 import { forecast, planPlaybook, tuningValue } from '../../sim-core';
 import { themeCss, v } from '../../ui-kit';
@@ -332,6 +333,7 @@ pre{white-space:pre-wrap;word-break:break-word;border:${v.line.hairline} solid $
 <h1>The show’s audit</h1>
 <p>North Pole Mission Control, ${esc(now.toLocaleString())}. Game seed ${String(state.seed)} (a fresh one each show).</p>
 <p><strong>Result:</strong> ${result}</p>
+<p><strong>Watch:</strong> the AI-narrated replay of each show is posted to <a href="${REPLAY_PLAYLIST_URL}">${esc(REPLAY_PLAYLIST_URL)}</a>.</p>
 <p>This page records what the room did and every exchange with the AI (Gemini): what it was sent, what it answered, and what the game decided. It covers this stage window since the show began.</p>
 
 <h2>How the AI decides, in one paragraph</h2>

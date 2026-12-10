@@ -9,6 +9,10 @@ Christmas is cancelled.
 
 Built for the XI Holiday Vibe Coding Competition, 10 December 2026.
 
+**Watch a full show, analysed and narrated by AI:** https://youtu.be/eNdudsCSiAw. Each show's replay is
+posted to [this playlist](https://www.youtube.com/playlist?list=PLHsSlYl0R1ks), which the finale links
+to.
+
 ## How a show goes
 
 1. **Join.** The stage shows a QR code. Every phone gets an elf name (keep it or type your own), three wishes and

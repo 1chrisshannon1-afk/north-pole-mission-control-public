@@ -8,6 +8,7 @@ import { tuning } from './tuning';
 import { reindeer, stations, teams, toys } from './workshop';
 
 export { composeElfName } from './elf-names';
+export { REPLAY_PLAYLIST_URL } from './links';
 
 /** The whole workshop. The engine is handed this and holds nothing of its own. */
 export const content: Content = {
